@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reviewer Rewards | CyberQuest</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="home-header">
+    <a class="wordmark" href="index.html" aria-label="CyberQuest home"><span>CYBER</span>QUEST</a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="rewards.html" aria-current="page">Reviewer Rewards</a>
+      <button class="nav-button" id="leaderboardOpen" type="button">Leaderboard</button>
+      <a href="physics_gauntlet.html">Physics Gauntlet</a>
+    </nav>
+  </header>
+
+  <main id="rewards" class="reward-system">
+    <section class="reward-profile">
+      <div class="profile-identity">
+        <div class="profile-avatar" id="profileAvatar" aria-label="Alex's profile avatar">A<span class="avatar-frame"></span></div>
+        <div><p class="reward-kicker">REVIEWER PROFILE</p><h2><span id="profileName">Alex</span> <span class="verified-badge">◆</span></h2><p class="profile-level" id="profileLevel">New Player</p></div>
+      </div>
+      <div class="profile-progress">
+        <div class="progress-meta"><span>LEVEL <strong id="levelNumber">1</strong></span><strong id="xpProgressText">0 / 500 XP</strong></div>
+        <div class="level-track"><span id="levelProgress"></span></div>
+        <div class="profile-stats">
+          <div><strong id="totalXp">0</strong><span>Total XP</span></div>
+          <div><strong id="reviewCount">0</strong><span>Reviews</span></div>
+          <div><strong id="helpfulCount">0</strong><span>Helpful</span></div>
+          <div><strong id="rewardPoints">0</strong><span>Reward pts</span></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="reward-layout">
+      <section class="reward-panel review-panel">
+        <div class="panel-heading"><div><p class="reward-kicker">CONTRIBUTE</p><h2>Submit a review</h2></div><span class="quality-score" id="qualityScore">Quality: 0</span></div>
+        <form id="reviewForm">
+          <div class="review-fields">
+            <label>Game title<input id="reviewGame" type="text" maxlength="80" placeholder="e.g. Nexus Frontier" required></label>
+            <label>Genre<select id="reviewGenre" required><option value="">Select genre</option><option>Action</option><option>Adventure</option><option>RPG</option><option>Strategy</option><option>Simulation</option><option>Sports</option><option>Racing</option><option>Horror</option></select></label>
+          </div>
+          <label>Rating<div class="rating-picker" id="ratingPicker" aria-label="Review rating"><button type="button" data-rating="1">1</button><button type="button" data-rating="2">2</button><button type="button" data-rating="3">3</button><button type="button" data-rating="4">4</button><button type="button" data-rating="5">5</button></div></label>
+          <label>Your review<textarea id="reviewText" rows="5" maxlength="2000" placeholder="Describe gameplay, strengths, weaknesses, and who the game is for..." required></textarea></label>
+          <p class="quality-help" id="qualityHelp">Write at least 180 characters for a quality bonus.</p>
+          <button class="lime-button" id="submitReview" type="submit">Submit review</button>
+        </form>
+      </section>
+
+      <aside class="reward-panel challenge-panel">
+        <div class="panel-heading"><div><p class="reward-kicker">MISSIONS</p><h2>Challenges</h2></div><div class="challenge-actions"><button class="text-button" id="helpfulVote" type="button">+ Helpful</button><button class="text-button" id="claimChallenges" type="button">Claim</button></div></div>
+        <div id="challengeList" class="challenge-list"></div>
+      </aside>
+    </div>
+
+    <div class="reward-layout reward-layout-secondary">
+      <section class="reward-panel shop-panel"><div class="panel-heading"><div><p class="reward-kicker">REWARD SHOP</p><h2>Exclusive gear</h2></div><span class="points-balance"><b id="shopPoints">0</b> pts</span></div><div id="shopGrid" class="shop-grid"></div></section>
+    </div>
+
+    <section class="reward-panel achievements-panel"><div class="panel-heading"><div><p class="reward-kicker">MILESTONES</p><h2>Achievements &amp; badges</h2></div><span id="badgeCount" class="quality-score">0 / 12 badges</span></div><div id="badgeGrid" class="badge-grid"></div></section>
+  </main>
+  <script type="module" src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game Dev Lab 3</title>
+<meta name="description" content="A hands-on lab for learning modern game development: game loops, physics, juice, sound, sprites, enemy AI, procedural generation, code challenges and a capstone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;700&display=swap">
+<style>
+:root{--bg:#11142d;--bg2:#171a3a;--card:#1b1f48;--ink:#eceaff;--mute:#a9afda;--cy:#29d8ff;--mg:#d95ac7;--gd:#ffc933;--ok:#65dfc7;--bad:#ff6b84;--line:#30365f;--oncy:#10133a;--screen:#0c1028;--code:#0c1028;--codeink:#d9d6ff;--glow:0 0 18px rgba(41,216,255,.35);color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){color-scheme:light;--bg:#eceaff;--bg2:#e2dffc;--card:#fff;--ink:#16103a;--mute:#585494;--cy:#0a6f8c;--mg:#c41f60;--gd:#8a6200;--ok:#0b7a4f;--bad:#b42323;--line:#c5c0f0;--oncy:#fff;--glow:none}}
+:root[data-theme="light"]{color-scheme:light;--bg:#eceaff;--bg2:#e2dffc;--card:#fff;--ink:#16103a;--mute:#585494;--cy:#0a6f8c;--mg:#c41f60;--gd:#8a6200;--ok:#0b7a4f;--bad:#b42323;--line:#c5c0f0;--oncy:#fff;--glow:none}
+:root[data-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(circle at 78% 12%,rgba(70,84,180,.18),transparent 28rem),linear-gradient(135deg,#17182f,#0d1024 55%,#090b1b);color:var(--ink);font:500 17px/1.5 Rajdhani,system-ui,sans-serif;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);overflow-x:hidden}
+a{color:var(--cy)}
+header{max-width:1040px;margin:auto;padding:20px 16px 4px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand small{display:block;color:var(--mute);font-weight:700;letter-spacing:.08em;font-size:.8rem}
+h1,h2{font-family:Orbitron,Impact,sans-serif;margin:0;letter-spacing:.02em}
+h1{font-size:1.55rem;font-weight:900}h1 span{color:var(--cy);text-shadow:var(--glow)}
+h2{font-size:1.15rem;margin-bottom:6px}
+h3{margin:18px 0 4px;color:var(--cy);font-size:1.12rem}
+p{margin:6px 0}
+.lead{color:var(--mute);margin-top:0}
+.hud{display:flex;gap:8px;align-items:center;font-weight:700;flex-wrap:wrap}
+.chip{border:2px solid var(--cy);border-radius:8px;padding:2px 10px;white-space:nowrap}
+.xp{width:120px;height:12px;border:2px solid var(--gd);border-radius:8px;overflow:hidden}.xp i{display:block;height:100%;width:0;background:var(--gd);transition:width .3s}
+.ico{font:700 .95rem Rajdhani,sans-serif;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:3px 10px;cursor:pointer;min-height:32px}
+nav{max-width:1040px;margin:10px auto;padding:0 16px;display:flex;gap:10px;flex-wrap:wrap}
+nav .grp{display:flex;gap:5px;flex-wrap:wrap;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:5px 6px}
+nav .grp>span{font:700 .68rem Orbitron,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;padding:0 4px}
+nav button{font:700 .95rem Rajdhani,sans-serif;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer;min-height:34px}
+nav button[aria-selected=true]{border-color:var(--cy);color:var(--cy);box-shadow:0 0 0 2px var(--cy) inset}
+nav button.done::after{content:" \2713";color:var(--ok)}
+main{max-width:1040px;margin:auto;padding:0 16px 56px}
+section{display:none;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:18px}section.on{display:block;animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.learn{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px 10px;font-weight:700;color:var(--mute);margin:2px 0 8px;font-size:.92rem}
+.learn b{color:var(--ok)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g2w{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+@media(max-width:760px){.g2,.g2w{grid-template-columns:1fr}}
+label{display:block;font-weight:700;margin:8px 0 2px}
+label.inl{display:flex;gap:8px;align-items:center;margin:6px 0}
+label.inl input{width:18px;height:18px;accent-color:var(--cy)}
+.val{float:right;color:var(--gd);font-variant-numeric:tabular-nums}
+input[type=text],input[type=number],select,textarea{width:100%;font:inherit;padding:7px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=color]{width:56px;height:34px;border:2px solid var(--line);border-radius:8px;background:none;padding:0}
+input[type=range]{width:100%;accent-color:var(--cy)}
+textarea.code{font:500 .9rem/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--code);color:var(--codeink);tab-size:2}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,canvas:focus-visible,a:focus-visible{outline:3px solid var(--mg);outline-offset:2px}
+.btn{font:700 1rem Rajdhani,sans-serif;background:var(--cy);color:var(--oncy);border:0;border-radius:8px;padding:8px 14px;margin:6px 6px 0 0;cursor:pointer;min-height:38px}
+.btn.m{background:var(--mg);color:#fff}.btn.o{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:active{transform:translateY(1px)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+pre{background:var(--code);color:var(--codeink);padding:10px;border-radius:8px;overflow-x:auto;font-size:.82rem;line-height:1.45;margin:8px 0;white-space:pre-wrap;word-break:break-word}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em}
+pre .k{color:#ff79c6}pre .c{color:#7f7aa8}pre .n{color:#ffc933}
+.boss{border-left:5px solid var(--mg);background:var(--bg);padding:8px 12px;border-radius:0 8px 8px 0;margin:12px 0}
+.tip{border-left:5px solid var(--cy);background:var(--bg);padding:8px 12px;border-radius:0 8px 8px 0;margin:12px 0}
+.q{display:flex;gap:10px;align-items:center;padding:8px 10px;border:2px solid var(--line);border-radius:8px;margin:0 0 6px;font-weight:500}
+.q input{width:20px;height:20px;accent-color:var(--ok);flex:none}.q.d{opacity:.6}.q.d span{text-decoration:line-through}.q b{margin-left:auto;color:var(--gd);white-space:nowrap}
+canvas{display:block;background:var(--screen);border:2px solid var(--cy);border-radius:8px;touch-action:none;max-width:100%;height:auto}
+canvas.sq{width:100%;max-width:420px;aspect-ratio:1}
+canvas.wide{width:100%}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.stats span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px 10px;font-weight:700}.stats b{color:var(--gd)}
+#ar{position:relative;height:280px;background:var(--bg);border:2px dashed var(--line);border-radius:10px;overflow:hidden;cursor:crosshair;touch-action:manipulation}
+#at{position:absolute;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,var(--mg) 19% 45%,#fff 46% 58%,var(--mg) 59%);border:3px solid var(--ink);padding:0;display:none;cursor:crosshair;transition:transform .08s}
+iframe{width:100%;height:340px;border:2px solid var(--line);border-radius:8px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{border:1px solid var(--line);padding:5px 8px;vertical-align:top;text-align:left}th{background:var(--bg)}
+.tw{overflow-x:auto}
+.post{border:2px solid var(--line);border-radius:var(--r,12px);overflow:hidden;background:var(--pb,#fff);color:var(--pt,#111)}.post .t{background:var(--pa,#3a5bff);color:#fff;padding:10px 14px;font-weight:700}.post .b{padding:12px 14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:10px 0}
+.card{display:block;text-decoration:none;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px;transition:transform .12s,border-color .12s}
+.card:hover{transform:translateY(-2px);border-color:var(--cy)}
+.card .e{font-size:1.5rem;line-height:1}.card b{display:block;font-family:Orbitron,sans-serif;font-size:.85rem;margin:4px 0 2px}.card small{color:var(--mute);display:block;line-height:1.3}
+.card.got{border-color:var(--ok)}.card.got b::after{content:" \2713";color:var(--ok)}
+.badge{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.badge .e{font-size:2rem;filter:grayscale(1);opacity:.35}.badge b{display:block;font-family:Orbitron,sans-serif;font-size:.78rem;margin:4px 0}.badge small{color:var(--mute);display:block;line-height:1.25}
+.badge.got{border-color:var(--gd);box-shadow:0 0 0 1px var(--gd) inset}.badge.got .e{filter:none;opacity:1}
+.toasts{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:50;width:min(92vw,420px);pointer-events:none}
+.toast{background:var(--card);color:var(--ink);border:2px solid var(--gd);border-radius:10px;padding:10px 14px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:tin .3s ease-out}
+@keyframes tin{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+.pad{display:flex;gap:8px;margin-top:8px;user-select:none;-webkit-user-select:none}
+.pad button{flex:1;font:700 1.1rem Orbitron,sans-serif;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:10px;min-height:52px;touch-action:none}
+.pad button.on{border-color:var(--cy);color:var(--cy)}
+.fsm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.fsm div{border:2px solid var(--line);border-radius:10px;padding:8px;text-align:center;font-family:Orbitron,sans-serif;font-size:.8rem;background:var(--bg);transition:all .15s}
+.fsm div small{display:block;font-family:Rajdhani,sans-serif;font-size:.85rem;color:var(--mute)}
+.fsm div.on{border-color:var(--mg);box-shadow:0 0 0 2px var(--mg) inset;transform:scale(1.03)}
+.log{font-size:.88rem;color:var(--mute);min-height:6.5em;margin:0;padding-left:18px}
+.chl{display:flex;flex-direction:column;gap:6px}
+.chl button{text-align:left;font:700 .95rem Rajdhani,sans-serif;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+.chl button[aria-current=true]{border-color:var(--cy)}
+.chl button.ok::before{content:"\2713 ";color:var(--ok)}
+.res{list-style:none;padding:0;margin:8px 0;font:500 .85rem/1.4 ui-monospace,Menlo,Consolas,monospace}
+.res li{padding:4px 8px;border-radius:6px;margin-bottom:3px;background:var(--bg)}.res .p{border-left:4px solid var(--ok)}.res .f{border-left:4px solid var(--bad)}
+.pal{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.pal button{width:30px;height:30px;border-radius:6px;border:2px solid var(--line);cursor:pointer;padding:0}
+.pal button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:8px;overflow:hidden;margin:6px 6px 0 0}
+.seg button{font:700 .95rem Rajdhani,sans-serif;background:var(--bg);color:var(--ink);border:0;padding:6px 12px;cursor:pointer;min-height:36px}
+.seg button[aria-pressed=true]{background:var(--cy);color:var(--oncy)}
+.prog{height:12px;border:2px solid var(--ok);border-radius:8px;overflow:hidden;margin:6px 0}.prog i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.pt{border:2px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0;background:var(--bg)}
+.pt header{all:unset;display:flex;justify-content:space-between;font-weight:700}
+.x{background:none;border:0;color:var(--mute);cursor:pointer;font:700 1rem Rajdhani,sans-serif}
+details{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:10px 0}summary{cursor:pointer;font-weight:700;color:var(--cy)}
+.hero{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:linear-gradient(120deg,rgba(41,216,255,.14),rgba(255,61,129,.14));border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:8px}
+.hero .big{font:900 2.2rem Orbitron,sans-serif;color:var(--gd)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:520px){h1{font-size:1.25rem}.xp{width:80px}body{font-size:16px}nav .grp>span{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><h1>GAME DEV LAB <span>3</span></h1><small>BUILD REAL GAMES. SHIP THEM.</small></div>
+<div class="hud" aria-label="your progress">
+<span class="chip">LVL <span id="lv">1</span></span><div class="xp" role="progressbar" aria-label="XP to next level" aria-valuemin="0" aria-valuemax="100" id="xpb"><i id="xb"></i></div><span class="chip"><span id="xt">0</span> XP</span><span class="chip" title="days in a row">Streak <span id="st">0</span></span>
+<button class="ico" id="snd" aria-pressed="true">Sound on</button><button class="ico" id="thm">Theme: auto</button>
+</div>
+</header>
+<nav id="tabs" aria-label="labs"></nav>
+<main>
+
+<!-- ================= HUB ================= -->
+<section id="hub">
+<div class="hero"><div class="big" id="rankT">ROOKIE</div><div><b>Your rank.</b> Earn XP by finishing daily quests, unlocking badges, passing code challenges and shipping your capstone. <span id="hubSum"></span></div></div>
+<h2>Skill map</h2>
+<p class="lead">Every lab teaches one thing real game studios use. Pick any card. A tick means you earned that lab's badge.</p>
+<div class="cards" id="map"></div>
+
+<h2 style="margin-top:18px">Daily routine: 45-minute session</h2>
+<p>Work like a pro team. Do the same loop every session and tick each quest to earn XP. Level up by shipping, not by reading.</p>
+<div id="ql"></div>
+<button class="btn m" id="ci">Check in today (streak)</button><span id="cim" role="status"></span>
+<h3>Dev log (saved on this device)</h3>
+<textarea id="log" rows="4" placeholder="Today I built... I'm stuck on... Next session I will..."></textarea>
+<h3>Six-week plan</h3>
+<div class="tw"><table>
+<tr><th>Week</th><th>Missions</th></tr>
+<tr><td>1</td><td>Plan your site and home page. Play Snake and the Aim trainer, then build one Snake mod.</td></tr>
+<tr><td>2</td><td>Game loop and Physics labs. Tune a jump until it feels great, and write down your numbers.</td></tr>
+<tr><td>3</td><td>Juice, Sound and Sprites labs. Draw your hero, make 3 sound effects, add shake and particles.</td></tr>
+<tr><td>4</td><td>Enemy AI and Proc gen labs. Pass all six code challenges.</td></tr>
+<tr><td>5</td><td>Capstone: write your pitch, build the prototype with grey boxes, then add juice and sound.</td></tr>
+<tr><td>6</td><td>Playtest with 3 people, fix their top 3 bugs, publish on GitHub Pages, record a devlog video.</td></tr></table></div>
+<div class="boss"><b>Boss rule:</b> never end a session with a broken game. If it breaks, undo until it works, then commit.</div>
+<details><summary>For teachers</summary>
+<p>Progress (XP, badges, dev log, sprites, pitches, playtests) is saved in each student's browser. Use <b>Badges, Export progress</b> to collect a file from each student, or have them screenshot the Badges page.</p>
+<p>Each lab shows a <b>You learn</b> line and ends with a challenge box you can use as an exit ticket. The Code challenges include buggy starter code on purpose (wrap and collision) so students practise reading and fixing errors. The Capstone tab includes a rubric.</p>
+<p>The page works offline once opened (only the fonts load from the web). It needs no accounts and sends no data anywhere.</p>
+</details>
+</section>
+
+<!-- ================= BADGES ================= -->
+<section id="badges">
+<h2>Trophy case</h2>
+<p class="lead" id="bsum"></p>
+<div class="cards" id="bgrid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))"></div>
+<h3>Save or move your progress</h3>
+<p>Progress lives in this browser. Export it to a file to hand in or to move to another computer.</p>
+<button class="btn" id="exp">Export progress</button><label class="btn o" style="display:inline-block;margin:6px 6px 0 0">Import progress<input type="file" id="imp" accept=".json,application/json" class="sr"></label><button class="btn m" id="rst">Reset everything</button>
+<p id="bmsg" role="status"></p>
+</section>
+
+<!-- ================= SNAKE ================= -->
+<section id="snake">
+<h2>Lab 1: Snake, modded</h2>
+<div class="learn"><b>You learn:</b> grids, game state, input queues, game over</div>
+<p>Arrow keys or WASD to move, swipe on a phone. P pauses. Gold apples are worth 5. Press Space or the button to start.</p>
+<div class="g2"><div><canvas id="sn" class="sq" width="400" height="400" tabindex="0" aria-label="Snake game. Press Space to start."></canvas></div>
+<div>
+<div class="stats"><span>Score <b id="ss">0</b></span><span>Best <b id="sb">0</b></span></div>
+<label for="sp">Speed</label><select id="sp"><option value="140">Chill</option><option value="100" selected>Normal</option><option value="65">Hard</option><option value="45">Insane</option></select>
+<label class="inl"><input type="checkbox" id="wr"> Wrap through walls</label>
+<label class="inl"><input type="checkbox" id="rp" checked> Speed up as you grow</label>
+<label for="sc">Snake colour</label><input type="color" id="sc" value="#3be8a0">
+<br><button class="btn m" id="sg">Start</button><button class="btn o" id="spz">Pause</button>
+<pre><span class="k">const</span> GRID  = <span class="n">20</span>;    <span class="c">// 20 x 20 squares</span>
+<span class="k">const</span> GOLD  = <span class="n">0.2</span>;   <span class="c">// 20% chance gold apple</span>
+<span class="c">// queue turns so fast taps are not lost</span>
+<span class="k">if</span> (queue.length) dir = queue.shift();
+<span class="k">if</span> (hitWall &amp;&amp; !wrap) gameOver();</pre></div></div>
+<div class="boss"><b>Mods to build:</b> (1) a different head colour, (2) a wall obstacle, (3) a slow-down apple, (4) a two-player mode. Which line would you change for each? Get the add-on files from your teacher and try one.</div>
+</section>
+
+<!-- ================= AIM ================= -->
+<section id="aim">
+<h2>Lab 2: Aim trainer</h2>
+<div class="learn"><b>You learn:</b> timing with performance.now(), averages, fair difficulty</div>
+<p>Hit 15 targets as fast as you can. Misses count against your accuracy.</p>
+<div id="ar"><button id="at" aria-label="target"></button></div>
+<div class="stats"><span id="am" role="status">Press start.</span></div>
+<button class="btn m" id="ag">Start</button><label class="inl" style="display:inline-flex"><input type="checkbox" id="ah"> Hard mode: targets shrink</label>
+<pre><span class="k">const</span> t = performance.now();       <span class="c">// start timer</span>
+target.onclick = () =&gt; {
+  times.push(performance.now() - t);
+};</pre>
+<div class="boss"><b>Think:</b> why is the average better than your best single hit? What would make the trainer harder without being unfair?</div>
+</section>
+
+<!-- ================= GAME LOOP ================= -->
+<section id="loop">
+<h2>Lab 3: The game loop and delta time</h2>
+<div class="learn"><b>You learn:</b> requestAnimationFrame, delta time, frame rate independence</div>
+<p>Every game runs a loop: <b>read input, update the world, draw it</b>, many times a second. Old code moves things a fixed amount <i>per frame</i>, so the game runs slower on a slow computer and faster on a 120 Hz screen. Pro code moves things by <b>speed &times; time passed</b> (delta time).</p>
+<canvas id="lc" class="wide" width="640" height="230" aria-label="Two balls racing: one moves per frame, one uses delta time"></canvas>
+<div class="row">
+<label for="lfps" style="margin:0">Pretend frame rate</label><select id="lfps" style="width:auto"><option value="0">Your screen</option><option value="120">120 fps</option><option value="60">60 fps</option><option value="30">30 fps</option><option value="15">15 fps (slow laptop)</option></select>
+<button class="btn m" id="lrace">Start race</button><button class="btn o" id="lspike">Lag spike</button>
+<label class="inl"><input type="checkbox" id="lclamp" checked> Clamp big dt</label>
+</div>
+<div class="stats"><span>Real fps <b id="lrf">0</b></span><span>dt <b id="ldt">0</b> ms</span><span id="lres">Press Start race. Then try 15 fps.</span></div>
+<pre><span class="k">let</span> last = performance.now();
+<span class="k">function</span> frame(now) {
+  <span class="k">let</span> dt = (now - last) / <span class="n">1000</span>;   <span class="c">// seconds since last frame</span>
+  last = now;
+  dt = Math.min(dt, <span class="n">0.1</span>);           <span class="c">// clamp: a lag spike can't teleport you</span>
+  update(dt);                       <span class="c">// x += speed * dt</span>
+  draw();
+  requestAnimationFrame(frame);     <span class="c">// ask for the next frame</span>
+}
+requestAnimationFrame(frame);</pre>
+<div class="boss"><b>Challenge:</b> run the race at 60 fps, then at 15 fps. Which ball finishes at the same time both ways? Press Lag spike with the clamp off and on. What goes wrong without the clamp in a game with walls?</div>
+</section>
+
+<!-- ================= PLATFORMER ================= -->
+<section id="plat">
+<h2>Lab 4: Physics Gauntlet</h2>
+<div class="learn"><b>You learn:</b> velocity, gravity, AABB collision, coyote time, jump buffering</div>
+<p>Guide Bit through five increasingly tricky courses. Avoid spikes and gaps, collect coins, and reach the flag. Arrows or WASD move; Space, W, or Up jumps; R restarts. On touch screens, use the buttons below. <b>Click the game first</b> to use the keyboard.</p>
+<div class="row"><div class="seg" id="pLevels" role="group" aria-label="Select a level"></div><button class="btn" id="pnext" hidden>Next level</button><span id="pstatus" class="lead" role="status">Level 1 of 5</span></div>
+<div class="g2w"><div>
+<canvas id="pc" class="wide" width="480" height="270" tabindex="0" aria-label="Platformer game. Use arrow keys and space."></canvas>
+<div class="pad" aria-label="touch controls"><button data-k="L" aria-label="left">&#9664;</button><button data-k="R" aria-label="right">&#9654;</button><button data-k="J" aria-label="jump">JUMP</button></div>
+<div class="stats"><span>Coins <b id="pco">0</b></span><span>Time <b id="pti">0.0</b>s</span><span>Level best <b id="pbe">-</b></span><span>Campaign <b id="pprog">0 / 5</b></span></div>
+</div><div>
+<div class="row"><button class="btn o" data-pre="tight">Tight</button><button class="btn o" data-pre="floaty">Moon</button><button class="btn o" data-pre="heavy">Heavy</button><button class="btn o" data-pre="ice">Ice</button></div>
+<div id="psl"></div>
+<label class="inl"><input type="checkbox" id="pvar" checked> Variable jump (let go early = small hop)</label>
+<label class="inl"><input type="checkbox" id="phb"> Show hitboxes</label>
+</div></div>
+<pre id="pcode"></pre>
+<div class="tip"><b>Secret tricks pros use:</b> <b>coyote time</b> lets you jump a moment after running off a ledge. <b>Jump buffering</b> remembers a jump pressed just before you land. Set both to 0 and feel how unfair the game gets.</div>
+<div class="boss"><b>Challenge:</b> beat all five levels, then try the Heavy preset. Can you finish every level faster without missing a coin? Tune the physics and find a good balance between speed and control.</div>
+</section>
+
+<!-- ================= JUICE ================= -->
+<section id="juice">
+<h2>Lab 5: Juice (game feel)</h2>
+<div class="learn"><b>You learn:</b> screen shake, particles, hit-stop, easing, feedback</div>
+<p>Same game, same rules. Juice is all the feedback that makes an action <i>feel</i> good. Click or tap the orbs. Then switch effects on one at a time and notice what each one adds.</p>
+<div class="g2w"><div><canvas id="jc" class="wide" width="480" height="300" aria-label="Orb popping game"></canvas>
+<div class="stats"><span>Score <b id="jsc">0</b></span><span>Combo <b id="jcb">x1</b></span><span>Hits <b id="jh">0</b></span></div></div>
+<div><div class="row"><button class="btn" id="jon">All juice ON</button><button class="btn o" id="joff">All OFF</button></div><div id="jtg"></div><p id="jrm" class="lead"></p></div></div>
+<pre><span class="c">// trauma-based screen shake: hits add trauma, it fades over time</span>
+trauma = Math.min(<span class="n">1</span>, trauma + <span class="n">0.4</span>);
+<span class="k">const</span> shake = trauma * trauma * <span class="n">12</span>;        <span class="c">// squared feels smoother</span>
+ctx.translate(rand(-shake, shake), rand(-shake, shake));
+trauma = Math.max(<span class="n">0</span>, trauma - <span class="n">1.5</span> * dt);</pre>
+<div class="boss"><b>Challenge:</b> play 20 pops with everything off, then 20 with everything on. Which 2 effects matter most to you? Add them to your own game. Watch out: too much shake can make players feel sick, so always give an option to turn it off.</div>
+</section>
+
+<!-- ================= SOUND ================= -->
+<section id="sound">
+<h2>Lab 6: Sound effects with code</h2>
+<div class="learn"><b>You learn:</b> the Web Audio API, oscillators, pitch slides, envelopes</div>
+<p>No sound files needed. The browser can build sounds from waves. Start with a preset, then drag sliders and press Play.</p>
+<div class="g2"><div>
+<div class="row" id="spre"></div>
+<label for="sw">Wave</label><select id="sw"><option>square</option><option>sine</option><option>triangle</option><option>sawtooth</option><option value="noise">noise (explosions)</option></select>
+<div id="ssl"></div>
+<button class="btn m" id="splay">Play</button><button class="btn o" id="smut">Mutate</button>
+</div><div>
+<canvas id="scv" class="wide" width="400" height="160" aria-label="pitch over time"></canvas>
+<pre id="scode"></pre><button class="btn" data-copy="scode">Copy code</button>
+</div></div>
+<div class="boss"><b>Challenge:</b> design 3 sounds for your capstone: one for jumping, one for collecting, one for getting hurt. Which way should the pitch slide for a "good" sound? For a "bad" one?</div>
+</section>
+
+<!-- ================= SPRITES ================= -->
+<section id="pixel">
+<h2>Lab 7: Pixel art and animation</h2>
+<div class="learn"><b>You learn:</b> sprites, palettes, frames, sprite sheets</div>
+<p>Draw a 16 &times; 16 hero in two frames. The preview flips between them to animate. Drag to paint.</p>
+<div class="g2"><div>
+<canvas id="xc" class="sq" width="384" height="384" aria-label="pixel editor, 16 by 16"></canvas>
+</div><div>
+<div class="seg" role="group" aria-label="frame"><button data-f="0" aria-pressed="true">Frame A</button><button data-f="1" aria-pressed="false">Frame B</button></div>
+<div class="seg" role="group" aria-label="tool"><button data-t="pen" aria-pressed="true">Pen</button><button data-t="erase" aria-pressed="false">Eraser</button><button data-t="fill" aria-pressed="false">Fill</button><button data-t="pick" aria-pressed="false">Picker</button></div>
+<div class="pal" id="xpal" role="group" aria-label="palette"></div>
+<div class="row"><input type="color" id="xcol" value="#29d8ff" aria-label="custom colour"><label class="inl"><input type="checkbox" id="xmir"> Mirror</label><label class="inl"><input type="checkbox" id="xon" checked> Onion skin</label></div>
+<div class="row" style="align-items:flex-end;gap:12px"><canvas id="xp" width="128" height="128" style="width:128px;image-rendering:pixelated" aria-label="animation preview"></canvas>
+<div style="flex:1;min-width:140px"><label for="xfps">Speed <span class="val" id="xfv">4 fps</span></label><input type="range" id="xfps" min="1" max="12" value="4"></div></div>
+<div class="row"><button class="btn o" id="xcopy">Copy A to B</button><button class="btn o" id="xflip">Flip</button><button class="btn o" id="xclr">Clear</button><button class="btn" id="xpng">Download PNG</button><button class="btn" id="xjs">Copy as code</button></div>
+<p id="xmsg" role="status"></p>
+</div></div>
+<div class="boss"><b>Challenge:</b> make a walk or idle loop: in Frame B move only 2 or 3 pixels (feet, eyes, or squash). Small changes animate best. Use 4 colours or fewer for a clean look.</div>
+</section>
+
+<!-- ================= AI ================= -->
+<section id="ai">
+<h2>Lab 8: Enemy AI with a state machine</h2>
+<div class="learn"><b>You learn:</b> finite state machines, distance checks, chase and flee</div>
+<p>Move your cyan dot with the mouse, a finger, or the arrow keys. The guard bot is always in exactly <b>one state</b>, and clear rules switch it to another. Press <b>Power up</b> (or Space) to scare it.</p>
+<div class="g2w"><div><canvas id="ac" class="wide" width="480" height="300" tabindex="0" aria-label="enemy AI demo"></canvas>
+<div class="stats"><span>Caught <b id="acg">0</b></span><span>Bots zapped <b id="azp">0</b></span></div></div>
+<div>
+<div class="fsm" id="afsm"><div data-s="PATROL">PATROL<small>walk the route</small></div><div data-s="CHASE">CHASE<small>saw you: run at you</small></div><div data-s="SEARCH">SEARCH<small>lost you: check last spot</small></div><div data-s="FLEE">FLEE<small>you powered up: run away</small></div></div>
+<button class="btn m" id="apow">Power up (3 s)</button>
+<label for="asr">Sight range <span class="val" id="asrv">110</span></label><input type="range" id="asr" min="50" max="220" value="110">
+<label for="asp">Bot speed <span class="val" id="aspv">90</span></label><input type="range" id="asp" min="30" max="200" value="90">
+<ol class="log" id="alog" aria-live="polite"></ol>
+</div></div>
+<pre><span class="k">switch</span> (state) {
+  <span class="k">case</span> <span class="n">'PATROL'</span>: walkRoute(); <span class="k">if</span> (canSee(player)) state = <span class="n">'CHASE'</span>; <span class="k">break</span>;
+  <span class="k">case</span> <span class="n">'CHASE'</span>:  moveToward(player); <span class="k">if</span> (!canSee(player)) { lastSeen = player.pos; state = <span class="n">'SEARCH'</span>; } <span class="k">break</span>;
+  <span class="k">case</span> <span class="n">'SEARCH'</span>: moveToward(lastSeen); <span class="k">if</span> (timer &gt; <span class="n">2</span>) state = <span class="n">'PATROL'</span>; <span class="k">break</span>;
+  <span class="k">case</span> <span class="n">'FLEE'</span>:   moveAwayFrom(player); <span class="k">if</span> (!powered) state = <span class="n">'PATROL'</span>; <span class="k">break</span>;
+}</pre>
+<div class="boss"><b>Challenge:</b> get the bot into all four states. Then design a fifth state on paper (ideas: SLEEP, CALL FOR HELP, GUARD THE DOOR). What rule moves the bot into it, and what rule moves it out?</div>
+</section>
+
+<!-- ================= PROC GEN ================= -->
+<section id="gen">
+<h2>Lab 9: Procedural generation</h2>
+<div class="learn"><b>You learn:</b> seeded random numbers, cellular automata, flood fill, pathfinding distance</div>
+<p>Let code build the world. Start with random noise, then smooth it with one simple rule: <i>a cell with lots of wall neighbours becomes wall</i>. The same <b>seed</b> always builds the same world, so players can share levels.</p>
+<canvas id="gc" class="wide" width="640" height="400" aria-label="generated cave map"></canvas>
+<div class="g2" style="margin-top:8px"><div>
+<label for="gseed">Seed</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="gseed" value="level-1"><button class="btn o" id="grnd" style="margin:0;white-space:nowrap">Random</button></div>
+<label for="gfill">Starting wall % <span class="val" id="gfv">47</span></label><input type="range" id="gfill" min="35" max="62" value="47">
+<label for="gstep">Smoothing steps <span class="val" id="gsv">4</span></label><input type="range" id="gstep" min="0" max="8" value="4">
+</div><div>
+<label class="inl"><input type="checkbox" id="gbig" checked> Keep only the biggest cave (flood fill)</label>
+<label class="inl"><input type="checkbox" id="gpl" checked> Place spawn and treasure (farthest point)</label>
+<label class="inl"><input type="checkbox" id="gheat"> Show distance map</label>
+<button class="btn m" id="ganim">Watch it grow</button>
+<div class="stats"><span>Floor <b id="gfl">0</b>%</span><span>Caves <b id="gcv">0</b></span><span>Steps to treasure <b id="gds">-</b></span></div>
+</div></div>
+<pre><span class="c">// seeded random: same seed, same numbers, same world</span>
+<span class="k">function</span> mulberry32(a) { <span class="k">return</span> () =&gt; { a |= <span class="n">0</span>; a = a + <span class="n">0x6D2B79F5</span> | <span class="n">0</span>;
+  <span class="k">let</span> t = Math.imul(a ^ a &gt;&gt;&gt; <span class="n">15</span>, <span class="n">1</span> | a);
+  t = t + Math.imul(t ^ t &gt;&gt;&gt; <span class="n">7</span>, <span class="n">61</span> | t) ^ t;
+  <span class="k">return</span> ((t ^ t &gt;&gt;&gt; <span class="n">14</span>) &gt;&gt;&gt; <span class="n">0</span>) / <span class="n">4294967296</span>; }; }
+<span class="c">// smoothing rule for each cell</span>
+<span class="k">if</span> (wallNeighbours &gt; <span class="n">4</span>) wall = <span class="k">true</span>; <span class="k">else if</span> (wallNeighbours &lt; <span class="n">4</span>) wall = <span class="k">false</span>;</pre>
+<div class="boss"><b>Challenge:</b> find a seed with a really long path to the treasure and share it with a friend. Do they get the same cave? What happens with 0 smoothing steps, and why do games not use pure random noise?</div>
+</section>
+
+<!-- ================= CODE CHALLENGES ================= -->
+<section id="code">
+<h2>Lab 10: Code challenges</h2>
+<div class="learn"><b>You learn:</b> writing and testing the small functions every game needs</div>
+<p>Each challenge is a real function from a real game. Fix or finish the code, then press <b>Run tests</b>. Green means pass. Some starters contain a bug on purpose.</p>
+<div class="g2w" style="grid-template-columns:minmax(0,1fr) minmax(0,2.3fr)">
+<div class="chl" id="chl"></div>
+<div><h3 id="cht" style="margin-top:0"></h3><p id="chd"></p>
+<textarea id="chc" class="code" rows="11" spellcheck="false" aria-label="your code"></textarea>
+<div class="row"><button class="btn m" id="chr">Run tests</button><button class="btn o" id="chh">Hint</button><button class="btn o" id="chx">Reset code</button></div>
+<p id="chint" class="tip" hidden></p>
+<ul class="res" id="chres" aria-live="polite"></ul></div></div>
+</section>
+
+<!-- ================= SANDBOX ================= -->
+<section id="sand">
+<h2>Lab 11: HTML sandbox (upload and run)</h2>
+<div class="learn"><b>You learn:</b> testing whole games safely, reading errors</div>
+<p>Upload any <code>.html</code> file or paste code, then run it. It runs in a locked box, so it can't touch your computer or this page.</p>
+<input type="file" id="hf" accept=".html,.htm,text/html" aria-label="upload html">
+<label for="hc">Or paste or edit code</label>
+<textarea id="hc" class="code" rows="10" spellcheck="false"></textarea>
+<div class="row"><button class="btn m" id="hr">Run</button><select id="hst" style="width:auto" aria-label="starter"><option value="ball">Starter: bouncing ball (delta time)</option><option value="dodge">Starter: dodge game</option><option value="click">Starter: clicker</option></select><button class="btn o" id="hs">Load starter</button><button class="btn o" id="hd">Download file</button></div>
+<p id="hm" role="status"></p>
+<iframe id="hi" sandbox="allow-scripts allow-pointer-lock allow-forms" title="preview"></iframe>
+<div class="boss"><b>Challenge:</b> load the dodge starter. Add a score that goes up every second, then make the falling blocks speed up over time. Break it on purpose, read the error, and fix it.</div>
+</section>
+
+<!-- ================= CAPSTONE ================= -->
+<section id="ship">
+<h2>Capstone: ship your own game</h2>
+<div class="learn"><b>You learn:</b> scoping, the core loop, playtesting, iterating, publishing</div>
+<p>Use everything from the labs to make a small, original, finished game. Small and finished beats big and broken.</p>
+<h3>1. Write your pitch</h3>
+<div class="g2"><div>
+<label for="k_title">Game title</label><input type="text" id="k_title" placeholder="Bit's Big Climb">
+<label for="k_genre">Genre</label><input type="text" id="k_genre" placeholder="platformer, arcade, puzzle, clicker...">
+<label for="k_verb">Core verb (the main thing the player does)</label><input type="text" id="k_verb" placeholder="jump, dodge, match, build">
+<label for="k_loop">Core loop: you ___ to ___ so you can ___</label><input type="text" id="k_loop" placeholder="dodge blocks to collect coins so you can buy faster boots">
+<label for="k_win">Win and lose</label><input type="text" id="k_win" placeholder="Win: reach the top. Lose: 3 hits.">
+<label for="k_ctrl">Controls</label><input type="text" id="k_ctrl" placeholder="Arrows to move, Space to jump. Swipe on phones.">
+<label for="k_juice">Juice and sound plan</label><input type="text" id="k_juice" placeholder="shake on hit, coin particles, rising coin sound">
+<label for="k_art">Art style</label><input type="text" id="k_art" placeholder="16x16 pixel art, 4-colour palette">
+</div><div><pre id="kout"></pre><button class="btn" data-copy="kout">Copy pitch</button><button class="btn o" id="kdl">Download .md</button></div></div>
+<h3>2. Milestones</h3>
+<div class="prog"><i id="kpb"></i></div>
+<div id="kms"></div>
+<h3>3. Playtest log</h3>
+<p>Watch people play without helping. Write down what they say. "I like, I wish, What if" keeps feedback kind and useful.</p>
+<div class="g2"><div>
+<label for="t_who">Tester</label><input type="text" id="t_who" placeholder="first name">
+<label for="t_fun">Fun (1 to 5)</label><select id="t_fun"><option>5</option><option selected>4</option><option>3</option><option>2</option><option>1</option></select>
+<label for="t_like">I like...</label><input type="text" id="t_like">
+<label for="t_wish">I wish...</label><input type="text" id="t_wish">
+<label for="t_if">What if...</label><input type="text" id="t_if">
+<button class="btn m" id="tadd">Add playtest</button>
+</div><div><p id="tsum" class="lead">No playtests yet.</p><div id="tlist"></div></div></div>
+<h3>4. Rubric</h3>
+<div class="tw"><table>
+<tr><th>Skill</th><th>Starting</th><th>Developing</th><th>Strong</th><th>Pro</th></tr>
+<tr><td>Core gameplay</td><td>Something moves</td><td>Player can win or lose</td><td>Clear core loop, fair challenge</td><td>Core loop is fun for 5+ minutes</td></tr>
+<tr><td>Game feel</td><td>No feedback</td><td>Sound or effect on 1 action</td><td>Juice on main actions</td><td>Tuned feel, with an option to reduce shake</td></tr>
+<tr><td>Code</td><td>Copied, not changed</td><td>Changed values</td><td>Own functions, uses delta time</td><td>Clean, commented, states or proc gen</td></tr>
+<tr><td>Art and sound</td><td>Placeholder boxes</td><td>Some own art</td><td>Own sprites and sounds</td><td>Consistent style and palette</td></tr>
+<tr><td>Playtesting</td><td>None</td><td>1 tester</td><td>3 testers, 1 fix</td><td>3 testers, top 3 fixed, devlog shows changes</td></tr>
+<tr><td>Shipping</td><td>Only on my computer</td><td>Shared as a file</td><td>Live on GitHub Pages</td><td>Live, with a video and a review post</td></tr></table></div>
+</section>
+
+<!-- ================= VIDEO ================= -->
+<section id="vid">
+<h2>Video planner</h2>
+<div class="learn"><b>You learn:</b> hooks, shot lists, embedding video</div>
+<p>Plan a devlog or gaming video like a creator: hook first, then the proof, then a reason to subscribe.</p>
+<div class="g2"><div>
+<label for="vt">Video title</label><input type="text" id="vt" value="I made a platformer in 6 weeks">
+<label for="vh">Hook: the first 5 seconds</label><input type="text" id="vh" value="This jump took me 40 tries to get right.">
+<label for="v1">Shot 1</label><input type="text" id="v1" value="Show the grey-box prototype">
+<label for="v2">Shot 2</label><input type="text" id="v2" value="Turn on juice: shake, particles, sound">
+<label for="v3">Shot 3</label><input type="text" id="v3" value="Playtesters react, then my fixes">
+<label for="vc">Ending call to action</label><input type="text" id="vc" value="Play it on my site and beat my time.">
+<label for="vu">YouTube link (optional)</label><input type="text" id="vu" placeholder="https://www.youtube.com/watch?v=...">
+</div><div><pre id="vo"></pre><button class="btn" data-copy="vo">Copy plan</button><div id="vp"></div></div></div>
+<div class="boss"><b>Rules of a good gaming video:</b> keep the hook under 5 seconds, cut every pause over 1 second, make the title say what happens. Record game audio and your voice on separate tracks if you can.</div>
+</section>
+
+<!-- ================= STYLE ================= -->
+<section id="style">
+<h2>Theme and blog post</h2>
+<div class="learn"><b>You learn:</b> CSS variables, contrast, reusable components</div>
+<div class="g2"><div>
+<label for="c1">Background</label><input type="color" id="c1" value="#16103a">
+<label for="c2">Accent</label><input type="color" id="c2" value="#29d8ff">
+<label for="c3">Text</label><input type="color" id="c3" value="#eceaff">
+<label for="rr">Roundness <span class="val"><span id="rv">12</span>px</span></label><input type="range" id="rr" min="0" max="30" value="12">
+<label for="pt">Post title</label><input type="text" id="pt" value="Snake review">
+<label for="px">Review</label><textarea id="px" rows="2">Fast, simple, and hard to put down.</textarea>
+</div><div><div class="post" id="pv"><div class="t" id="pvt"></div><div class="b" id="pvb"></div></div><p id="ctr" class="lead"></p></div></div>
+<pre id="co"></pre><button class="btn" data-copy="co">Copy CSS + HTML</button>
+<div class="boss"><b>Think:</b> is your text readable at a glance? The contrast score above should be 4.5 or more. Ask a friend to read it from arm's length.</div>
+</section>
+
+<!-- ================= CHEATSHEET ================= -->
+<section id="cheat">
+<h2>Cheatsheet</h2>
+<h3>Modern game loop</h3>
+<pre><span class="k">let</span> last = performance.now();
+<span class="k">function</span> frame(now) {
+  <span class="k">const</span> dt = Math.min((now - last) / <span class="n">1000</span>, <span class="n">0.1</span>); last = now;
+  update(dt); draw();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);</pre>
+<h3>Canvas</h3>
+<div class="tw"><table>
+<tr><td><code>const ctx = canvas.getContext('2d')</code></td><td>Get the pen</td></tr>
+<tr><td><code>ctx.fillStyle='#f0f'; ctx.fillRect(x,y,w,h)</code></td><td>Draw a box</td></tr>
+<tr><td><code>ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill()</code></td><td>Draw a circle</td></tr>
+<tr><td><code>ctx.clearRect(0,0,w,h)</code></td><td>Wipe the screen</td></tr>
+<tr><td><code>ctx.save(); ctx.translate(sx,sy); ... ctx.restore()</code></td><td>Screen shake or camera</td></tr>
+<tr><td><code>ctx.imageSmoothingEnabled = false</code></td><td>Crisp pixel art</td></tr></table></div>
+<h3>Movement and physics</h3>
+<pre>vy += gravity * dt;  y += vy * dt;      <span class="c">// gravity</span>
+x += (targetX - x) * <span class="n">0.1</span>;             <span class="c">// smooth follow (lerp)</span>
+x = Math.max(<span class="n">0</span>, Math.min(x, W - w));    <span class="c">// keep on screen (clamp)</span>
+x = ((x % W) + W) % W;                <span class="c">// wrap around, works for negatives</span></pre>
+<h3>Collision</h3>
+<pre><span class="c">// boxes (AABB)</span>
+a.x &lt; b.x + b.w &amp;&amp; a.x + a.w &gt; b.x &amp;&amp; a.y &lt; b.y + b.h &amp;&amp; a.y + a.h &gt; b.y
+<span class="c">// circles: compare squared distance, no square root needed</span>
+(a.x-b.x)**<span class="n">2</span> + (a.y-b.y)**<span class="n">2</span> &lt;= (a.r+b.r)**<span class="n">2</span></pre>
+<h3>Sound</h3>
+<pre><span class="k">const</span> ac = <span class="k">new</span> AudioContext(), o = ac.createOscillator(), g = ac.createGain();
+o.type = <span class="n">'square'</span>; o.frequency.setValueAtTime(<span class="n">400</span>, ac.currentTime);
+o.frequency.exponentialRampToValueAtTime(<span class="n">900</span>, ac.currentTime + <span class="n">0.1</span>);
+g.gain.setValueAtTime(<span class="n">0.2</span>, ac.currentTime);
+g.gain.exponentialRampToValueAtTime(<span class="n">0.001</span>, ac.currentTime + <span class="n">0.15</span>);
+o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + <span class="n">0.15</span>);</pre>
+<h3>Input and saving</h3>
+<pre><span class="k">const</span> keys = {};
+addEventListener(<span class="n">'keydown'</span>, e =&gt; keys[e.key] = <span class="k">true</span>);
+addEventListener(<span class="n">'keyup'</span>,   e =&gt; keys[e.key] = <span class="k">false</span>);
+localStorage.setItem(<span class="n">'best'</span>, score);   <span class="c">// save</span>
+Number(localStorage.getItem(<span class="n">'best'</span>)) || <span class="n">0</span>;   <span class="c">// load</span></pre>
+<h3>Layout</h3>
+<div class="tw"><table>
+<tr><td><code>display:flex; gap:12px</code></td><td>Row of items</td></tr>
+<tr><td><code>display:grid; grid-template-columns:1fr 1fr</code></td><td>Two columns</td></tr>
+<tr><td><code>@media (max-width:700px){...}</code></td><td>Phone layout</td></tr>
+<tr><td><code>&lt;iframe src="https://www.youtube-nocookie.com/embed/ID"&gt;</code></td><td>Embed a video</td></tr></table></div>
+<h3>Git and GitHub</h3>
+<pre>git init
+git add .
+git commit -m "add platformer"
+git branch -M main
+git remote add origin https://github.com/YOU/my-game-site.git
+git push -u origin main
+<span class="c"># later changes:  git add . ; git commit -m "..." ; git push</span></pre>
+<p>GitHub: <b>Settings, Pages, Deploy from branch, main, Save</b>. Your site lives at <code>YOU.github.io/my-game-site</code>.</p>
+<h3>Debug like a pro</h3>
+<p>F12, Console tab. Red text gives the file and line. Check spelling, a missing <code>)</code> or <code>}</code>, lowercase file names, and change one thing at a time. Use <code>console.log(x, y)</code> to see what your numbers are really doing.</p>
+</section>
+
+</main>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script>
+'use strict';
+/* ================= CORE HELPERS ================= */
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={g(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const KEYS=['q','xp','streak','last','log','sbest','badges','mute','theme','abest','pbest','pbestLevels','pcleared','punlocked','ptune','sprite','chal','ship','tests','pitch','snd'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t;
+const isField=t=>t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable);
+function slider(host,id,label,min,max,step,val,fmt){const w=document.createElement('div');w.innerHTML=`<label for="${id}">${label} <span class="val" id="${id}v"></span></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}">`;host.appendChild(w);const i=w.querySelector('input'),v=w.querySelector('.val');const up=()=>v.textContent=fmt?fmt(+i.value):i.value;i.addEventListener('input',up);up();return i}
+function setSlider(i,val){i.value=val;i.dispatchEvent(new Event('input'))}
+function scalePt(cv,e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}}
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+
+/* ================= SOUND ENGINE (Web Audio) ================= */
+let AC=null,master=null,muted=ls.g('mute',false),noiseBuf=null;
+function ac(){if(muted)return null;try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination)}if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+// p = {w:wave, f0:start Hz, f1:end Hz, d:seconds, s:pitch steps (0 = smooth), v:volume}
+function sfx(p){const a=ac();if(!a)return;const t=a.currentTime+.005,d=Math.max(.03,p.d),g=a.createGain();
+g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.001,p.v),t+Math.min(.01,d/4));g.gain.exponentialRampToValueAtTime(.0001,t+d);g.connect(master);
+let src,param;if(p.w==='noise'){if(!noiseBuf){noiseBuf=a.createBuffer(1,a.sampleRate,a.sampleRate);const c=noiseBuf.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}
+src=a.createBufferSource();src.buffer=noiseBuf;src.loop=true;const f=a.createBiquadFilter();f.type='lowpass';f.Q.value=1;src.connect(f);f.connect(g);param=f.frequency}
+else{src=a.createOscillator();src.type=p.w;src.connect(g);param=src.frequency}
+const f0=Math.max(20,p.f0),f1=Math.max(20,p.f1);param.setValueAtTime(f0,t);
+if(p.s>0){for(let i=1;i<=p.s;i++)param.setValueAtTime(f0*Math.pow(f1/f0,i/p.s),t+d*i/(p.s+1))}else param.exponentialRampToValueAtTime(f1,t+d);
+src.start(t);src.stop(t+d+.02)}
+const SFX={coin:{w:'square',f0:988,f1:1976,d:.18,s:1,v:.18},jump:{w:'square',f0:220,f1:620,d:.16,s:0,v:.16},laser:{w:'sawtooth',f0:1800,f1:120,d:.18,s:0,v:.12},boom:{w:'noise',f0:2200,f1:60,d:.55,s:0,v:.5},power:{w:'triangle',f0:330,f1:1320,d:.45,s:6,v:.3},hit:{w:'square',f0:300,f1:60,d:.16,s:0,v:.2},blip:{w:'sine',f0:660,f1:880,d:.07,s:0,v:.18},die:{w:'sawtooth',f0:440,f1:55,d:.6,s:5,v:.18}};
+$('snd').onclick=()=>{muted=!muted;ls.s('mute',muted);sndUI();if(!muted)sfx(SFX.blip)};
+function sndUI(){$('snd').textContent=muted?'Sound off':'Sound on';$('snd').setAttribute('aria-pressed',String(!muted))}sndUI();
+
+/* ================= THEME ================= */
+const THEMES=['auto','dark','light'];let theme=ls.g('theme','auto');
+function applyTheme(){if(theme==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=theme;$('thm').textContent='Theme: '+theme}
+$('thm').onclick=()=>{theme=THEMES[(THEMES.indexOf(theme)+1)%3];ls.s('theme',theme);applyTheme()};applyTheme();
+
+/* ================= TOASTS ================= */
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;$('toasts').appendChild(t);setTimeout(()=>t.remove(),3800);while($('toasts').children.length>3)$('toasts').firstChild.remove()}
+
+/* ================= XP, LEVELS, BADGES ================= */
+let xp=ls.g('xp',0),badges=ls.g('badges',{});
+const RANKS=['Rookie','Tinkerer','Coder','Builder','Designer','Game dev','Pro dev','Studio lead','Legend'];
+const rankOf=lv=>RANKS[Math.min(RANKS.length-1,Math.floor((lv-1)/3))];
+function hud(){const lv=Math.floor(xp/100)+1;$('lv').textContent=lv;$('xt').textContent=xp;$('xb').style.width=(xp%100)+'%';$('xpb').setAttribute('aria-valuenow',xp%100);$('st').textContent=ls.g('streak',0);$('rankT').textContent=rankOf(lv).toUpperCase()}
+function addXP(n){const before=Math.floor(xp/100);xp=Math.max(0,xp+n);ls.s('xp',xp);hud();if(Math.floor(xp/100)>before){toast('LEVEL UP! You are level '+(Math.floor(xp/100)+1)+'.');sfx(SFX.power)}}
+const BADGES=[
+['first','\u{1F44B}','First check-in','Check in on the Hub',10,'hub'],
+['streak3','\u{1F525}','On fire','Check in 3 days in a row',30,'hub'],
+['quests','\u{1F4CB}','Full session','Finish all 6 daily quests',20,'hub'],
+['snake10','\u{1F40D}','Snake charmer','Score 10 in Snake',15,'snake'],
+['snake30','\u{1F451}','Snake king','Score 30 in Snake',30,'snake'],
+['aimpro','\u{1F3AF}','Sharpshooter','Average under 600 ms in the Aim trainer',20,'aim'],
+['loop','⏱️','Time lord','Finish a race at 15 fps in the Game loop lab',20,'loop'],
+['jumper','\u{1F6A9}','Flag grabber','Reach the flag in the Physics Gauntlet',25,'plat'],
+['coins','\u{1FA99}','Coin hoarder','Grab every coin, then reach the flag',30,'plat'],
+['juicy','\u{1F9C3}','Extra juicy','Pop 20 orbs with every juice effect on',20,'juice'],
+['composer','\u{1F3B5}','Sound designer','Play 3 custom sounds in the Sound lab',20,'sound'],
+['artist','\u{1F3A8}','Pixel artist','Draw a 2-frame sprite with 4+ colours',25,'pixel'],
+['brain','\u{1F916}','AI whisperer','See the bot in all 4 states',25,'ai'],
+['world','\u{1F5FA}️','World builder','Generate 5 different seeds',20,'gen'],
+['coder','\u{1F4BB}','First pass','Pass your first code challenge',15,'code'],
+['hacker','\u{1F9E0}','Bug hunter','Pass every code challenge',50,'code'],
+['sandbox','\u{1F9EA}','Sandbox scientist','Run code in the Sandbox',10,'sand'],
+['pitch','\u{1F4DD}','Pitch perfect','Fill in every line of your pitch',20,'ship'],
+['tester','\u{1F465}','Playtester','Log 3 playtests',25,'ship'],
+['shipper','\u{1F680}','Shipped it','Finish every capstone milestone',60,'ship'],
+['director','\u{1F3AC}','Director','Copy a video plan',10,'vid'],
+['stylist','\u{1F58C}️','Stylist','Copy a theme with good contrast',10,'style']];
+const BMAP=Object.fromEntries(BADGES.map(b=>[b[0],b]));
+function award(id){if(badges[id]||!BMAP[id])return;badges[id]=Date.now();ls.s('badges',badges);const b=BMAP[id];toast(b[1]+' Badge unlocked: '+b[2]+' (+'+b[4]+' XP)');sfx(SFX.power);addXP(b[4]);drawBadges();drawMap();markTabs()}
+function drawBadges(){const n=Object.keys(badges).filter(k=>BMAP[k]).length;$('bsum').textContent=`${n} of ${BADGES.length} badges unlocked.`;$('bgrid').innerHTML=BADGES.map(([id,e,name,how,x])=>`<div class="badge${badges[id]?' got':''}"><div class="e" aria-hidden="true">${e}</div><b>${esc(name)}</b><small>${esc(how)}</small><small>${badges[id]?'Unlocked':'+'+x+' XP'}</small></div>`).join('')}
+
+/* ================= TABS ================= */
+const GROUPS=[['Start',[['hub','Hub'],['badges','Badges']]],['Play and mod',[['snake','Snake'],['aim','Aim']]],['Core skills',[['loop','Game loop'],['plat','Physics Gauntlet'],['juice','Juice'],['sound','Sound'],['pixel','Sprites'],['ai','Enemy AI'],['gen','Proc gen']]],['Code',[['code','Challenges'],['sand','Sandbox']]],['Ship it',[['ship','Capstone'],['vid','Video'],['style','Style'],['cheat','Cheatsheet']]]];
+const T=GROUPS.flatMap(g=>g[1]);const LAB={};let cur=null;
+const MAPINFO={snake:['\u{1F40D}','Grids, state and input'],aim:['\u{1F3AF}','Timing and fair difficulty'],loop:['⏱️','rAF and delta time'],plat:['\u{1F6A9}','Five physics platformer levels'],juice:['\u{1F9C3}','Shake, particles, hit-stop'],sound:['\u{1F3B5}','Web Audio sound effects'],pixel:['\u{1F3A8}','Sprites and animation'],ai:['\u{1F916}','State machines'],gen:['\u{1F5FA}️','Seeds and cellular automata'],code:['\u{1F4BB}','Test-driven functions'],sand:['\u{1F9EA}','Run whole games safely'],ship:['\u{1F680}','Pitch, playtest, publish']};
+const tabBadge=id=>BADGES.filter(b=>b[5]===id);
+function labDone(id){const b=tabBadge(id);return b.length>0&&b.some(x=>badges[x[0]])}
+GROUPS.forEach(([g,items])=>{const d=document.createElement('div');d.className='grp';d.setAttribute('role','tablist');d.setAttribute('aria-label',g);d.innerHTML='<span>'+g+'</span>';items.forEach(([id,l])=>{const b=document.createElement('button');b.textContent=l;b.dataset.id=id;b.id='tab-'+id;b.setAttribute('role','tab');b.setAttribute('aria-controls',id);b.onclick=()=>show(id,true);d.appendChild(b);const s=$(id);s.setAttribute('role','tabpanel');s.setAttribute('aria-labelledby','tab-'+id)});$('tabs').appendChild(d)});
+const tabBtns=()=>[...$('tabs').querySelectorAll('button')];
+$('tabs').addEventListener('keydown',e=>{const bs=tabBtns(),i=bs.indexOf(document.activeElement);if(i<0)return;let j=null;if(e.key==='ArrowRight')j=(i+1)%bs.length;else if(e.key==='ArrowLeft')j=(i-1+bs.length)%bs.length;else if(e.key==='Home')j=0;else if(e.key==='End')j=bs.length-1;if(j!==null){e.preventDefault();bs[j].focus();show(bs[j].dataset.id)}});
+function markTabs(){tabBtns().forEach(b=>b.classList.toggle('done',labDone(b.dataset.id)&&MAPINFO[b.dataset.id]!==undefined))}
+function show(id,fromClick){if(!T.some(t=>t[0]===id))id='hub';if(cur===id)return;if(cur&&LAB[cur]&&LAB[cur].leave)LAB[cur].leave();cur=id;
+T.forEach(([i])=>$(i).classList.toggle('on',i===id));tabBtns().forEach(b=>{const on=b.dataset.id===id;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
+if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);if(LAB[id]&&LAB[id].enter)LAB[id].enter();
+if(fromClick&&$('tabs').getBoundingClientRect().top<0)$('tabs').scrollIntoView({block:'start'})}
+addEventListener('hashchange',()=>show(location.hash.slice(1),true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&cur&&LAB[cur]&&LAB[cur].leave)LAB[cur].leave();else if(!document.hidden&&cur&&LAB[cur]&&LAB[cur].enter)LAB[cur].enter()});
+
+/* ================= HUB ================= */
+function drawMap(){$('map').innerHTML=Object.entries(MAPINFO).map(([id,[e,s]])=>{const name=T.find(t=>t[0]===id)[1];return `<a class="card${labDone(id)?' got':''}" href="#${id}"><span class="e" aria-hidden="true">${e}</span><b>${esc(name)}</b><small>${esc(s)}</small></a>`}).join('');
+const n=Object.keys(MAPINFO).filter(labDone).length;$('hubSum').textContent=`Labs mastered: ${n} of ${Object.keys(MAPINFO).length}.`}
+const Q=[['Warm-up: read yesterday’s dev log (5 min)',10],['Build: add one small feature (25 min)',30],['Playtest: try to break it (5 min)',15],['Fix one bug you found (5 min)',20],['Commit with a clear message (3 min)',15],['Write tomorrow’s first task (2 min)',10]];
+let qd=ls.g('q',[]);
+function drawQ(){const e=$('ql');e.innerHTML='';Q.forEach(([t,x],i)=>{const d=document.createElement('label');d.className='q'+(qd[i]?' d':'');const c=document.createElement('input');c.type='checkbox';c.checked=!!qd[i];
+c.onchange=()=>{qd[i]=c.checked;ls.s('q',qd);addXP(c.checked?x:-x);if(c.checked)sfx(SFX.coin);if(Q.every((_,k)=>qd[k]))award('quests');drawQ();e.querySelectorAll('input')[i].focus()};
+const s=document.createElement('span');s.textContent=t;const b=document.createElement('b');b.textContent='+'+x+' XP';d.append(c,s,b);e.appendChild(d)})}
+$('ci').onclick=()=>{const today=new Date().toDateString(),last=ls.g('last',''),y=new Date(Date.now()-864e5).toDateString();if(last===today){$('cim').textContent=' Already checked in today. Come back tomorrow.';return}
+const s=last===y?ls.g('streak',0)+1:1;ls.s('streak',s);ls.s('last',today);qd=[];ls.s('q',qd);$('cim').textContent=' Streak '+s+'. New day, fresh quests.';addXP(10);award('first');if(s>=3)award('streak3');drawQ()};
+$('log').value=ls.g('log','');$('log').oninput=()=>ls.s('log',$('log').value);
+
+/* ================= COPY BUTTONS ================= */
+document.querySelectorAll('[data-copy]').forEach(b=>{const label=b.textContent;b.onclick=async()=>{const el=$(b.dataset.copy);try{await navigator.clipboard.writeText(el.textContent);b.textContent='Copied!'}catch(e){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected: press Ctrl+C'}
+setTimeout(()=>b.textContent=label,1800);b.dispatchEvent(new CustomEvent('copied',{bubbles:true}))}});
+
+/* ================= EXPORT / IMPORT / RESET ================= */
+$('exp').onclick=()=>{const o={app:'game-dev-lab-3',saved:new Date().toISOString(),data:{}};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)o.data[k]=v});download('game-dev-lab-progress.json',new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));$('bmsg').textContent='Saved game-dev-lab-progress.json to your downloads.'};
+$('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(o.app!=='game-dev-lab-3'||!o.data)throw 0;Object.entries(o.data).forEach(([k,v])=>{if(KEYS.includes(k)&&typeof v==='string')localStorage.setItem(k,v)});$('bmsg').textContent='Imported. Reloading...';setTimeout(()=>location.reload(),700)}catch(x){$('bmsg').textContent='That file is not a Game Dev Lab progress file.'}};r.readAsText(f)};
+let rstArm=0;$('rst').onclick=()=>{if(Date.now()-rstArm>4000){rstArm=Date.now();$('rst').textContent='Click again to erase all progress';setTimeout(()=>$('rst').textContent='Reset everything',4000);return}KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()};
+
+/* ================= SNAKE ================= */
+(()=>{const cv=$('sn'),cx=cv.getContext('2d'),N=20,K=20;let sn,dir,queue,ap,gold,sco,alive=false,paused=false,tm,spd,best=ls.g('sbest',0);$('sb').textContent=best;
+const R=()=>Math.floor(Math.random()*N);
+function place(){if(sn.length>=N*N)return;do{ap={x:R(),y:R()}}while(sn.some(s=>s.x===ap.x&&s.y===ap.y));gold=Math.random()<.2}
+function draw(){cx.fillStyle='#0c0824';cx.fillRect(0,0,400,400);cx.strokeStyle='rgba(65,56,143,.35)';cx.lineWidth=1;for(let i=1;i<N;i++){cx.beginPath();cx.moveTo(i*K+.5,0);cx.lineTo(i*K+.5,400);cx.moveTo(0,i*K+.5);cx.lineTo(400,i*K+.5);cx.stroke()}
+cx.fillStyle=gold?'#ffc933':'#ff3d81';cx.beginPath();cx.arc(ap.x*K+10,ap.y*K+10,gold?9:7,0,Math.PI*2);cx.fill();
+sn.forEach((s,i)=>{cx.fillStyle=i?$('sc').value:'#fff';cx.fillRect(s.x*K+1,s.y*K+1,K-2,K-2)});
+if(paused){banner('PAUSED','P or Space to resume')}}
+function banner(a,b){cx.fillStyle='rgba(12,8,36,.7)';cx.fillRect(0,150,400,100);cx.fillStyle='#fff';cx.textAlign='center';cx.font='900 28px Orbitron,sans-serif';cx.fillText(a,200,198);cx.font='700 16px Rajdhani,sans-serif';cx.fillText(b,200,226)}
+function stop(){alive=false;paused=false;clearTimeout(tm);$('sg').textContent='Start';$('spz').textContent='Pause'}
+function pause(){if(!alive)return;paused=!paused;$('spz').textContent=paused?'Resume':'Pause';clearTimeout(tm);if(!paused)tm=setTimeout(tick,spd);draw()}
+function die(){stop();sfx(SFX.die);if(sco>best){best=sco;ls.s('sbest',best);$('sb').textContent=best}cx.fillStyle='rgba(255,61,129,.45)';cx.fillRect(0,0,400,400);banner('GAME OVER '+sco,'Space or Start to play again')}
+function tick(){if(!alive||paused)return;if(queue.length)dir=queue.shift();let h={x:sn[0].x+dir.x,y:sn[0].y+dir.y};
+if($('wr').checked){h.x=(h.x+N)%N;h.y=(h.y+N)%N}else if(h.x<0||h.y<0||h.x>=N||h.y>=N)return die();
+const eat=h.x===ap.x&&h.y===ap.y;
+// the tail moves away this tick unless we eat, so it is safe to move into it
+const body=eat?sn:sn.slice(0,-1);if(body.some(s=>s.x===h.x&&s.y===h.y))return die();sn.unshift(h);
+if(eat){sco+=gold?5:1;sfx(gold?SFX.coin:SFX.blip);$('ss').textContent=sco;if(sco>=10)award('snake10');if(sco>=30)award('snake30');if($('rp').checked)spd=Math.max(35,spd-2);place()}else sn.pop();
+draw();tm=setTimeout(tick,spd)}
+function start(){sn=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];dir={x:1,y:0};queue=[];sco=0;$('ss').textContent=0;spd=+$('sp').value;place();alive=true;paused=false;$('sg').textContent='Restart';$('spz').textContent='Pause';clearTimeout(tm);draw();tm=setTimeout(tick,spd);cv.focus({preventScroll:true})}
+function turn(x,y){if(!alive||paused)return;const last=queue.length?queue[queue.length-1]:dir;if((x===-last.x&&y===-last.y)||(x===last.x&&y===last.y))return;if(queue.length<3)queue.push({x,y})}
+$('sg').onclick=start;$('spz').onclick=pause;
+LAB.snake={leave(){if(alive&&!paused)pause()}};
+addEventListener('keydown',e=>{if(cur!=='snake'||isField(e.target))return;const m={ArrowUp:[0,-1],w:[0,-1],W:[0,-1],ArrowDown:[0,1],s:[0,1],S:[0,1],ArrowLeft:[-1,0],a:[-1,0],A:[-1,0],ArrowRight:[1,0],d:[1,0],D:[1,0]}[e.key];
+if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();if(alive&&paused)pause();else if(!alive)start();return}
+if(e.key==='p'||e.key==='P'){pause();return}
+if(m){if(alive)e.preventDefault();turn(m[0],m[1])}});
+let t0=null;cv.addEventListener('touchstart',e=>{t0=e.touches[0]?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
+cv.addEventListener('touchend',e=>{if(!t0)return;const t=e.changedTouches[0],dx=t.clientX-t0.x,dy=t.clientY-t0.y;t0=null;
+if(Math.max(Math.abs(dx),Math.abs(dy))<20){if(!alive)start();return}  // a tap is not a swipe
+if(Math.abs(dx)>Math.abs(dy))turn(Math.sign(dx),0);else turn(0,Math.sign(dy))});
+sn=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];ap={x:15,y:10};gold=false;draw();banner('SNAKE','Press Space or tap to start')})();
+
+/* ================= AIM ================= */
+(()=>{const ar=$('ar'),at=$('at');let an=0,ats=0,ad=[],miss=0,on=false,size=40;
+function place(){size=$('ah').checked?Math.max(18,44-an*1.8):40;at.style.width=at.style.height=size+'px';at.style.left=Math.random()*(ar.clientWidth-size)+'px';at.style.top=Math.random()*(ar.clientHeight-size)+'px';ats=performance.now()}
+$('ag').onclick=()=>{an=0;ad=[];miss=0;on=true;at.style.display='block';$('am').textContent='Go!';place();at.focus({preventScroll:true})};
+at.onclick=e=>{e.stopPropagation();if(!on)return;ad.push(performance.now()-ats);an++;sfx(SFX.blip);
+if(an>=15){on=false;at.style.display='none';const a=Math.round(ad.reduce((x,y)=>x+y)/ad.length),acc=Math.round(100*15/(15+miss)),r=a<500?'Pro':a<650?'Diamond':a<850?'Gold':'Rookie';
+const b=ls.g('abest',0);if(!b||a<b)ls.s('abest',a);$('am').textContent=`Average ${a} ms, accuracy ${acc}%. Rank: ${r}. Best ever: ${Math.min(a,b||a)} ms.`;if(a<600&&acc>=70)award('aimpro');sfx(SFX.power)}
+else{$('am').textContent=an+' / 15'+(miss?` (misses: ${miss})`:'');place()}};
+ar.addEventListener('pointerdown',e=>{if(on&&e.target===ar){miss++;sfx(SFX.hit);$('am').textContent=an+' / 15 (misses: '+miss+')'}});
+LAB.aim={leave(){if(on){on=false;at.style.display='none';$('am').textContent='Paused. Press start to try again.'}}}})();
+
+/* ================= GAME LOOP LAB ================= */
+(()=>{const cv=$('lc'),c=cv.getContext('2d'),W=640,FIN=600,SP=240;let raf=0,last=0,lastReal=0,frames=0,fpsT=0,spikeUntil=0;
+let A={x:20,done:0},B={x:20,done:0},racing=false,raceT=0,raceFps=0;
+function reset(){A={x:20,done:0};B={x:20,done:0};raceT=0}
+function frame(now){raf=requestAnimationFrame(frame);frames++;if(now-fpsT>500){$('lrf').textContent=Math.round(frames*1000/(now-fpsT));frames=0;fpsT=now}
+if(now<spikeUntil)return;                       // pretend the computer froze: no frames delivered
+const fps=+$('lfps').value;if(fps&&now-last<1000/fps-1)return; // pretend the screen is slower
+let dt=(now-last)/1000;last=now;if(dt>1)dt=1/60;
+if($('lclamp').checked)dt=Math.min(dt,.1);$('ldt').textContent=Math.round(dt*1000);
+if(racing){raceT+=dt;
+if(!A.done){A.x+=4;if(A.x>=FIN){A.x=FIN;A.done=raceT}}               // per frame: old way
+if(!B.done){B.x+=SP*dt;if(B.x>=FIN){B.x=FIN;B.done=raceT}}           // delta time: pro way
+if(A.done&&B.done){racing=false;$('lres').textContent=`Per-frame: ${A.done.toFixed(2)}s. Delta time: ${B.done.toFixed(2)}s.`+(raceFps===15?' See the difference?':'');if(raceFps===15)award('loop');sfx(SFX.coin)}}
+draw()}
+function lane(y,col,label,x,done){c.fillStyle='rgba(65,56,143,.35)';c.fillRect(0,y-30,W,60);c.fillStyle=col;c.font='700 15px Rajdhani,sans-serif';c.textAlign='left';c.fillText(label,10,y-14);
+c.shadowColor=col;c.shadowBlur=14;c.beginPath();c.arc(x,y+8,13,0,Math.PI*2);c.fill();c.shadowBlur=0;if(done){c.fillStyle='#fff';c.textAlign='right';c.fillText(done.toFixed(2)+'s',W-50,y-14)}}
+function draw(){c.fillStyle='#0c0824';c.fillRect(0,0,W,230);lane(60,'#ff3d81','Per frame:  x += 4',A.x,A.done);lane(150,'#29d8ff','Delta time:  x += 240 * dt',B.x,B.done);
+c.strokeStyle='#ffc933';c.setLineDash([6,6]);c.lineWidth=2;c.beginPath();c.moveTo(FIN,20);c.lineTo(FIN,200);c.stroke();c.setLineDash([]);c.fillStyle='#ffc933';c.textAlign='center';c.font='700 13px Orbitron,sans-serif';c.fillText('FINISH',FIN,218);
+if(performance.now()<spikeUntil){c.fillStyle='rgba(255,61,129,.25)';c.fillRect(0,0,W,230)}}
+$('lrace').onclick=()=>{reset();racing=true;raceFps=+$('lfps').value;$('lres').textContent='Racing at '+(raceFps?raceFps+' fps':'your screen rate')+'...'};
+$('lspike').onclick=()=>{spikeUntil=performance.now()+500;$('lres').textContent=$('lclamp').checked?'Lag spike! Clamp on: dt is capped at 100 ms.':'Lag spike! Clamp off: the delta ball jumps half a second ahead in one frame.';sfx(SFX.hit)};
+LAB.loop={enter(){cancelAnimationFrame(raf);last=performance.now();fpsT=last;frames=0;raf=requestAnimationFrame(frame)},leave(){cancelAnimationFrame(raf)}};
+draw()})();
+
+/* ================= PLATFORMER LAB ================= */
+(()=>{const cv=$('pc'),c=cv.getContext('2d'),W=480,H=270,TS=18;
+const LEVELS=[
+{name:'First Steps',gaps:[],platforms:[[9,10,5],[19,8,4],[32,10,4]],spikes:[[13,12],[14,12],[26,12],[27,12],[42,12]],coins:[[5,11],[10,9],[12,9],[20,7],[22,7],[34,9],[43,11]],start:1,flag:53},
+{name:'Broken Bridge',gaps:[[12,14],[27,30],[42,44]],platforms:[[11,10,5],[25,9,6],[40,10,5]],spikes:[[7,12],[8,12],[19,12],[20,12],[34,12],[35,12],[48,12],[49,12]],coins:[[5,11],[12,9],[14,9],[22,11],[28,8],[30,8],[37,11],[42,9],[44,9],[51,11]],start:1,flag:53},
+{name:'Spike Run',gaps:[[9,11],[22,25],[37,40],[48,50]],platforms:[[8,10,5],[21,8,6],[36,9,6],[47,10,5]],spikes:[[5,12],[6,12],[15,12],[16,12],[18,12],[29,12],[30,12],[32,12],[43,12],[44,12],[53,12]],coins:[[3,11],[9,9],[11,9],[17,11],[23,7],[25,7],[33,11],[38,8],[40,8],[46,11],[49,9],[51,9]],start:1,flag:54},
+{name:'High Road',gaps:[[7,10],[18,21],[29,32],[41,44]],platforms:[[6,10,6],[17,8,6],[28,9,7],[40,7,7],[49,10,4]],spikes:[[13,12],[14,12],[15,12],[24,12],[25,12],[35,12],[36,12],[37,12],[47,12],[48,12]],coins:[[4,11],[8,9],[11,11],[19,7],[22,7],[27,11],[30,8],[33,8],[39,11],[42,6],[45,6],[51,9]],start:1,flag:54},
+{name:'Final Gauntlet',gaps:[[6,9],[15,18],[25,29],[36,40],[47,50]],platforms:[[5,9,6],[14,7,6],[24,8,7],[35,6,8],[46,9,6]],spikes:[[11,12],[12,12],[13,12],[21,12],[22,12],[23,12],[32,12],[33,12],[34,12],[43,12],[44,12],[45,12],[53,12]],coins:[[3,11],[6,8],[9,8],[14,6],[17,6],[21,11],[25,7],[28,7],[32,11],[36,5],[39,5],[43,11],[47,8],[50,8],[54,11]],start:1,flag:55}
+];
+let currentLevel=1,MAP=[],ROWS=0,COLS=0,LW=0;
+let solid=[],coins=[],spikes=[],flag={x:0,y:0},start={x:0,y:0};
+function makeMap(level){const rows=Array.from({length:15},()=>Array(56).fill('.'));for(let x=0;x<56;x++)rows[13][x]='#';
+level.gaps.forEach(([a,b])=>{for(let x=a;x<=b;x++)rows[13][x]='.'});
+level.platforms.forEach(([x,y,len])=>{for(let i=0;i<len;i++)rows[y][x+i]='#'});
+level.spikes.forEach(([x,y])=>{rows[y][x]='^'});
+level.coins.forEach(([x,y])=>{rows[y][x]='o'});
+rows[12][level.start]='P';rows[12][level.flag]='F';return rows.map(r=>r.join(''))}
+function parseMap(){solid=[];coins=[];spikes=[];flag={x:0,y:0};start={x:0,y:0};
+MAP.forEach((r,y)=>[...r].forEach((ch,x)=>{solid[y*COLS+x]=ch==='#';if(ch==='o')coins.push({x:x*TS+9,y:y*TS+9,got:false});if(ch==='^')spikes.push({x:x*TS,y:y*TS});if(ch==='F')flag={x:x*TS,y:y*TS};if(ch==='P')start={x:x*TS+3,y:y*TS+2}}))}
+function setMap(n){currentLevel=n;MAP=makeMap(LEVELS[n-1]);ROWS=MAP.length;COLS=MAP[0].length;LW=COLS*TS;parseMap()}
+const isSolid=(tx,ty)=>tx<0||tx>=COLS?true:ty<0||ty>=ROWS?false:solid[ty*COLS+tx];
+const DEF={grav:1800,jump:560,speed:170,accel:1800,air:.65,coyote:100,buffer:120};
+const PRE={tight:{grav:2600,jump:680,speed:190,accel:3200,air:.9,coyote:90,buffer:120},floaty:{grav:700,jump:340,speed:150,accel:900,air:.5,coyote:150,buffer:150},heavy:{grav:3400,jump:760,speed:150,accel:1200,air:.4,coyote:60,buffer:80},ice:{grav:1800,jump:560,speed:200,accel:350,air:.4,coyote:100,buffer:120}};
+const P=Object.assign({},DEF,ls.g('ptune',{}));const sl={};const host=$('psl');
+[['grav','Gravity',300,4000,50,v=>v+' px/s²'],['jump','Jump power',200,900,10,v=>v+' px/s'],['speed','Run speed',60,320,5,v=>v+' px/s'],['accel','Grip (acceleration)',200,4000,50,v=>v],['air','Air control',.1,1,.05,v=>Math.round(v*100)+'%'],['coyote','Coyote time',0,250,10,v=>v+' ms'],['buffer','Jump buffer',0,250,10,v=>v+' ms']]
+.forEach(([k,l,a,b,s,f])=>{sl[k]=slider(host,'p_'+k,l,a,b,s,P[k],f);sl[k].addEventListener('input',()=>{P[k]=+sl[k].value;ls.s('ptune',P);code()})});
+document.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{const p=PRE[b.dataset.pre];Object.keys(p).forEach(k=>setSlider(sl[k],p[k]));cv.focus({preventScroll:true});sfx(SFX.blip)});
+function code(){const h=Math.round(P.jump*P.jump/(2*P.grav));$('pcode').innerHTML=`<span class="c">// your settings as code. Jump height = jump² / (2 × gravity) = ${h}px (${(h/TS).toFixed(1)} tiles)</span>
+<span class="k">const</span> GRAVITY = <span class="n">${P.grav}</span>, JUMP = <span class="n">${P.jump}</span>, SPEED = <span class="n">${P.speed}</span>, GRIP = <span class="n">${P.accel}</span>;
+vx = moveToward(vx, input * SPEED, GRIP * (onGround ? <span class="n">1</span> : <span class="n">${P.air}</span>) * dt);
+<span class="k">if</span> (jumpBuffer &gt; <span class="n">0</span> &amp;&amp; coyoteTimer &gt; <span class="n">0</span>) vy = -JUMP;   <span class="c">// buffer ${P.buffer}ms, coyote ${P.coyote}ms</span>
+vy += GRAVITY * dt;
+x += vx * dt; collideX();   y += vy * dt; collideY();   <span class="c">// move one axis at a time</span>`}code();
+let pl,keys={L:0,R:0,J:0},jumpCut=false,raf=0,last=0,acc=0,t=0,timing=false,won=false,deadT=0,parts=[],cam=0,shake=0,squash=1,got=0;
+let bestTimes=ls.g('pbestLevels',{}),cleared=ls.g('pcleared',{}),maxUnlocked=clamp(Number(ls.g('punlocked',1))||1,1,LEVELS.length);
+function updateLevelUI(){const host=$('pLevels');host.textContent='';
+LEVELS.forEach((level,i)=>{const n=i+1,b=document.createElement('button');b.textContent=n;b.title=level.name+(n>maxUnlocked?' — complete the previous level to unlock':'');b.setAttribute('aria-label','Level '+n+': '+level.name);b.setAttribute('aria-pressed',String(n===currentLevel));if(n>maxUnlocked)b.disabled=true;else b.onclick=()=>loadLevel(n);host.appendChild(b)});
+const done=Object.keys(cleared).filter(n=>cleared[n]).length;$('pprog').textContent=done+' / '+LEVELS.length;
+$('pstatus').textContent='Level '+currentLevel+' of '+LEVELS.length+' · '+LEVELS[currentLevel-1].name+' · '+done+' cleared';
+const oldBest=currentLevel===1?ls.g('pbest',0):0,best=Number(bestTimes[currentLevel])||oldBest;$('pbe').textContent=best?best.toFixed(1)+'s':'-' ;
+$('pnext').hidden=!won||currentLevel>=LEVELS.length;$('pnext').disabled=!won||currentLevel>=LEVELS.length}
+function reset(){pl={x:start.x,y:start.y,w:12,h:16,vx:0,vy:0,ground:false,coy:0,buf:0,face:1};coins.forEach(k=>k.got=false);got=0;$('pco').textContent='0 / '+coins.length;t=0;timing=false;won=false;deadT=0;$('pti').textContent='0.0';parts=[];$('pnext').hidden=true}
+function loadLevel(n){if(n<1||n>maxUnlocked)return;setMap(n);keys={L:0,R:0,J:0};acc=0;cam=0;reset();updateLevelUI();draw(0)}
+function burst(x,y,col,n,sp){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=rnd(sp*.3,sp);parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,life:rnd(.3,.7),col})}}
+function moveToward(v,tg,d){return v<tg?Math.min(v+d,tg):Math.max(v-d,tg)}
+function die(){if(deadT)return;deadT=.6;burst(pl.x+6,pl.y+8,'#ff3d81',24,220);sfx(SFX.hit);shake=.6}
+function step(dt){
+if(deadT){deadT-=dt;if(deadT<=0){const keepT=t,keepTiming=timing;reset();t=keepT;timing=keepTiming}return}
+if(won)return;
+const inp=(keys.R?1:0)-(keys.L?1:0);if(inp)pl.face=inp;if((inp||keys.J)&&!timing)timing=true;if(timing)t+=dt;
+pl.vx=moveToward(pl.vx,inp*P.speed,P.accel*(pl.ground?1:P.air)*dt);
+pl.coy=pl.ground?P.coyote:pl.coy-dt*1000;pl.buf-=dt*1000;
+if(pl.buf>0&&pl.coy>0){pl.vy=-P.jump;pl.buf=0;pl.coy=0;pl.ground=false;sfx(SFX.jump);squash=.7;burst(pl.x+6,pl.y+16,'#a9a4e0',6,60)}
+if(jumpCut){jumpCut=false;if(pl.vy<0&&$('pvar').checked)pl.vy*=.45}
+pl.vy=Math.min(pl.vy+P.grav*dt,900);
+pl.x+=pl.vx*dt;collide(true);const wasAir=!pl.ground;pl.ground=false;pl.y+=pl.vy*dt;collide(false);
+if(pl.ground&&wasAir&&pl.vy===0){squash=1.25}
+coins.forEach(k=>{if(!k.got&&Math.abs(pl.x+6-k.x)<11&&Math.abs(pl.y+8-k.y)<13){k.got=true;got++;$('pco').textContent=got+' / '+coins.length;sfx(SFX.coin);burst(k.x,k.y,'#ffc933',10,120)}});
+spikes.forEach(s=>{if(pl.x<s.x+15&&pl.x+pl.w>s.x+3&&pl.y+pl.h>s.y+9&&pl.y<s.y+TS)die()});
+if(pl.y>ROWS*TS+30)die();
+if(pl.x+pl.w>flag.x+4&&pl.x<flag.x+14&&pl.y+pl.h>flag.y-20&&pl.y<flag.y+TS){won=true;timing=false;sfx(SFX.power);for(let i=0;i<4;i++)burst(flag.x+9,flag.y-10,['#29d8ff','#ff3d81','#ffc933','#3be8a0'][i],12,240);
+const oldBest=Number(bestTimes[currentLevel])||(currentLevel===1?ls.g('pbest',0):0);if(!oldBest||t<oldBest){bestTimes[currentLevel]=t;ls.s('pbestLevels',bestTimes);if(currentLevel===1)ls.s('pbest',t)}
+if(!cleared[currentLevel]){cleared[currentLevel]=true;ls.s('pcleared',cleared);addXP(10+currentLevel*5)}
+if(currentLevel<LEVELS.length&&maxUnlocked<currentLevel+1){maxUnlocked=currentLevel+1;ls.s('punlocked',maxUnlocked)}
+award('jumper');if(got===coins.length)award('coins');updateLevelUI()}}
+function collide(xAxis){const x0=Math.floor(pl.x/TS),x1=Math.floor((pl.x+pl.w-.01)/TS),y0=Math.floor(pl.y/TS),y1=Math.floor((pl.y+pl.h-.01)/TS);
+for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){if(!isSolid(tx,ty))continue;
+if(xAxis){if(pl.vx>0)pl.x=tx*TS-pl.w;else if(pl.vx<0)pl.x=(tx+1)*TS;pl.vx=0;return}
+else{if(pl.vy>0){pl.y=ty*TS-pl.h;pl.ground=true}else if(pl.vy<0)pl.y=(ty+1)*TS;pl.vy=0;return}}}
+function frame(now){raf=requestAnimationFrame(frame);let dt=Math.min((now-last)/1000,.1);last=now;acc+=dt;
+while(acc>=1/120){step(1/120);acc-=1/120}  // fixed time step: same physics on every computer
+parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=600*dt;p.life-=dt});parts=parts.filter(p=>p.life>0);
+squash=lerp(squash,1,Math.min(1,dt*12));shake=Math.max(0,shake-dt*2);
+cam=lerp(cam,clamp(pl.x-W/2,0,LW-W),Math.min(1,dt*8));$('pti').textContent=t.toFixed(1);draw(now/1000)}
+function draw(T){c.save();const sh=RM?0:shake*shake*8;c.translate(rnd(-sh,sh),rnd(-sh,sh));
+const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0c0824');g.addColorStop(1,'#2a1a5e');c.fillStyle=g;c.fillRect(-10,-10,W+20,H+20);
+c.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<40;i++){const sx=((i*97)%W-cam*.2+W*2)%W,sy=(i*53)%150;c.fillRect(sx,sy,1.5,1.5)}
+c.fillStyle='#1d1450';for(let i=0;i<8;i++){const hx=((i*140-cam*.5)%(W+200)+W+200)%(W+200)-100;c.beginPath();c.arc(hx,H,90+(i%3)*30,Math.PI,0);c.fill()}
+c.translate(-Math.round(cam),0);
+for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(solid[y*COLS+x]){c.fillStyle='#41388f';c.fillRect(x*TS,y*TS,TS,TS);if(!isSolid(x,y-1)){c.fillStyle='#29d8ff';c.fillRect(x*TS,y*TS,TS,3)}c.fillStyle='rgba(0,0,0,.18)';c.fillRect(x*TS+TS-2,y*TS,2,TS)}
+spikes.forEach(s=>{c.fillStyle='#ff3d81';for(let i=0;i<2;i++){c.beginPath();c.moveTo(s.x+i*9,s.y+TS);c.lineTo(s.x+i*9+4.5,s.y+8);c.lineTo(s.x+i*9+9,s.y+TS);c.fill()}});
+coins.forEach(k=>{if(k.got)return;const bob=Math.sin(T*4+k.x)*2,sx=Math.abs(Math.cos(T*3+k.x));c.fillStyle='#ffc933';c.beginPath();c.ellipse(k.x,k.y+bob,5*sx+1,6,0,0,Math.PI*2);c.fill()});
+c.fillStyle='#eceaff';c.fillRect(flag.x+8,flag.y-24,2,42);c.fillStyle=won?'#ffc933':'#3be8a0';c.beginPath();c.moveTo(flag.x+10,flag.y-24);for(let i=0;i<=12;i++)c.lineTo(flag.x+10+i,flag.y-24+Math.sin(T*6+i/2)*1.5);c.lineTo(flag.x+22,flag.y-14);c.lineTo(flag.x+10,flag.y-14);c.fill();
+if(!deadT){const sx=1/squash,sy=squash,cxp=pl.x+pl.w/2,by=pl.y+pl.h;c.save();c.translate(cxp,by);c.scale(sx,sy);
+c.fillStyle='#29d8ff';c.fillRect(-7,-17,14,17);c.fillStyle='#fff';c.fillRect(-4+pl.face*2,-13,4,5);c.fillRect(2+pl.face*2,-13,4,5);c.fillStyle='#10133a';c.fillRect(-3+pl.face*3,-12,2,3);c.fillRect(3+pl.face*3,-12,2,3);c.restore()}
+parts.forEach(p=>{c.globalAlpha=clamp(p.life*2,0,1);c.fillStyle=p.col;c.fillRect(p.x-2,p.y-2,4,4)});c.globalAlpha=1;
+if($('phb').checked){c.strokeStyle='#3be8a0';c.lineWidth=1;c.strokeRect(pl.x+.5,pl.y+.5,pl.w,pl.h);c.strokeStyle='#ff3d81';spikes.forEach(s=>c.strokeRect(s.x+3.5,s.y+9.5,12,9));c.strokeStyle='#ffc933';coins.forEach(k=>!k.got&&c.strokeRect(k.x-5.5,k.y-6.5,11,13))}
+c.restore();
+if(won){c.fillStyle='rgba(12,8,36,.7)';c.fillRect(0,95,W,80);c.fillStyle='#fff';c.textAlign='center';c.font='900 24px Orbitron,sans-serif';c.fillText('LEVEL CLEAR  '+t.toFixed(1)+'s',W/2,132);c.font='700 15px Rajdhani,sans-serif';c.fillText(currentLevel<LEVELS.length?'Next level or press R to replay':'Campaign complete! Press R to replay.',W/2,158)}
+else if(!timing&&!deadT&&document.activeElement!==cv&&!touchUsed){c.fillStyle='rgba(12,8,36,.6)';c.fillRect(0,0,W,34);c.fillStyle='#fff';c.textAlign='center';c.font='700 15px Rajdhani,sans-serif';c.fillText(matchMedia('(pointer:coarse)').matches?'Use the buttons below to play':'Click here, then use the arrow keys and Space',W/2,22)}}
+let touchUsed=false;
+const KM={ArrowLeft:'L',a:'L',A:'L',ArrowRight:'R',d:'R',D:'R',ArrowUp:'J',w:'J',W:'J',' ':'J',z:'J',Z:'J'};
+function press(k,down){if(k==='J'){if(down&&!keys.J){if(won){if(currentLevel<maxUnlocked)loadLevel(currentLevel+1);else reset();return}pl.buf=P.buffer||1}if(!down&&keys.J)jumpCut=true}keys[k]=down?1:0}
+addEventListener('keydown',e=>{if(cur!=='plat'||isField(e.target))return;if(e.key==='r'||e.key==='R'){reset();return}const k=KM[e.key];if(!k)return;if(e.target.tagName==='BUTTON'&&e.key===' ')return;e.preventDefault();if(!e.repeat)press(k,true)});
+addEventListener('keyup',e=>{const k=KM[e.key];if(k)press(k,false)});
+cv.addEventListener('pointerdown',()=>cv.focus({preventScroll:true}));
+document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k;const dn=e=>{e.preventDefault();touchUsed=true;b.classList.add('on');press(k,true)},up=()=>{b.classList.remove('on');press(k,false)};b.addEventListener('pointerdown',dn);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up);b.addEventListener('contextmenu',e=>e.preventDefault())});
+document.getElementById('pnext').onclick=()=>{if(currentLevel<maxUnlocked)loadLevel(currentLevel+1)};
+loadLevel(1);
+LAB.plat={enter(){cancelAnimationFrame(raf);last=performance.now();acc=0;raf=requestAnimationFrame(frame)},leave(){cancelAnimationFrame(raf);keys={L:0,R:0,J:0}}};
+draw(0)})();
+
+/* ================= JUICE LAB ================= */
+(()=>{const cv=$('jc'),c=cv.getContext('2d'),W=480,H=300;
+const TG=[['shake','Screen shake'],['particles','Particles'],['flash','Hit flash'],['hitstop','Hit-stop (tiny freeze)'],['squash','Squash and stretch'],['sound','Sound'],['numbers','Floating score numbers'],['trail','Laser trail'],['ease','Ease-in respawn']];
+const J={};const host=$('jtg');TG.forEach(([k,l])=>{const w=document.createElement('label');w.className='inl';w.innerHTML=`<input type="checkbox" id="j_${k}"> ${l}`;host.appendChild(w);const i=w.querySelector('input');i.onchange=()=>{J[k]=i.checked;allHits=0};J[k]=false});
+const setAll=v=>TG.forEach(([k])=>{if(k==='shake'&&v&&RM)return;J[k]=v;$('j_'+k).checked=v;allHits=0});
+$('jon').onclick=()=>setAll(true);$('joff').onclick=()=>setAll(false);
+if(RM)$('jrm').textContent='Your device asks for reduced motion, so All ON skips screen shake. You can still tick it yourself.';
+let orbs=[],parts=[],texts=[],beams=[],trauma=0,freeze=0,flash=0,score=0,combo=1,lastHit=0,hits=0,allHits=0,raf=0,last=0;
+function orb(){return{x:rnd(40,W-40),y:rnd(40,H-90),vx:rnd(-90,90),vy:rnd(-70,70),r:rnd(16,26),sx:1,sy:1,born:performance.now(),hue:['#ff3d81','#29d8ff','#ffc933','#3be8a0'][Math.floor(Math.random()*4)]}}
+for(let i=0;i<5;i++)orbs.push(orb());
+function shoot(x,y){const now=performance.now();beams.push({x,y,life:.15});let hit=null;for(const o of orbs){if(o.dead)continue;if((o.x-x)**2+(o.y-y)**2<=(o.r+6)**2){hit=o;break}}
+if(!hit){combo=1;if(J.sound)sfx(SFX.laser);if(J.particles)for(let i=0;i<4;i++)parts.push({x,y,vx:rnd(-40,40),vy:rnd(-40,40),life:.25,col:'#a9a4e0',s:2});return}
+hits++;combo=now-lastHit<900?Math.min(combo+1,9):1;lastHit=now;const pts=10*combo;score+=pts;
+if(TG.every(([k])=>J[k]||(k==='shake'&&RM))){allHits++;if(allHits>=20)award('juicy')}
+$('jsc').textContent=score;$('jcb').textContent='x'+combo;$('jh').textContent=hits;
+if(J.shake)trauma=Math.min(1,trauma+.45);if(J.hitstop)freeze=.07;if(J.flash)flash=.12;
+if(J.sound){sfx(SFX.boom);sfx({w:'square',f0:400+combo*80,f1:900+combo*120,d:.12,s:0,v:.12})}
+if(J.particles)for(let i=0;i<28;i++){const a=Math.random()*Math.PI*2,s=rnd(60,340);parts.push({x:hit.x,y:hit.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(.3,.8),col:Math.random()<.3?'#fff':hit.hue,s:rnd(2,5)})}
+if(J.numbers)texts.push({x:hit.x,y:hit.y,t:'+'+pts+(combo>1?' x'+combo:''),life:.9});
+hit.dead=now;setTimeout(()=>{const i=orbs.indexOf(hit);if(i>=0)orbs[i]=orb()},J.ease?350:150)}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();const p=scalePt(cv,e);shoot(p.x,p.y)});
+function update(dt){trauma=Math.max(0,trauma-1.5*dt);flash=Math.max(0,flash-dt);
+for(const o of orbs){if(o.dead)continue;o.x+=o.vx*dt;o.y+=o.vy*dt;let b=false;
+if(o.x<o.r){o.x=o.r;o.vx=Math.abs(o.vx);b='x'}if(o.x>W-o.r){o.x=W-o.r;o.vx=-Math.abs(o.vx);b='x'}if(o.y<o.r){o.y=o.r;o.vy=Math.abs(o.vy);b='y'}if(o.y>H-60-o.r){o.y=H-60-o.r;o.vy=-Math.abs(o.vy);b='y'}
+if(b&&J.squash){if(b==='x'){o.sx=.65;o.sy=1.3}else{o.sx=1.3;o.sy=.65}}o.sx=lerp(o.sx,1,Math.min(1,dt*10));o.sy=lerp(o.sy,1,Math.min(1,dt*10))}
+parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy=p.vy*.96+300*dt;p.life-=dt});parts=parts.filter(p=>p.life>0);
+texts.forEach(t=>{t.y-=50*dt;t.life-=dt});texts=texts.filter(t=>t.life>0);beams.forEach(b=>b.life-=dt);beams=beams.filter(b=>b.life>0);
+if(performance.now()-lastHit>900&&combo>1){combo=1;$('jcb').textContent='x1'}}
+const easeOutBack=t=>{const k=1.70158;return 1+(k+1)*Math.pow(t-1,3)+k*Math.pow(t-1,2)};
+function draw(){c.save();const s=trauma*trauma*12;if(J.shake)c.translate(rnd(-s,s),rnd(-s,s));
+c.fillStyle=flash>0?'#3a2a7a':'#0c0824';c.fillRect(-20,-20,W+40,H+40);
+c.strokeStyle='rgba(65,56,143,.4)';for(let x=0;x<W;x+=30){c.beginPath();c.moveTo(x,0);c.lineTo(x,H-60);c.stroke()}
+c.fillStyle='#211a52';c.fillRect(0,H-60,W,60);
+const now=performance.now();
+for(const o of orbs){if(o.dead)continue;let k=1;if(J.ease){const t=clamp((now-o.born)/400,0,1);k=easeOutBack(t)}c.save();c.translate(o.x,o.y);c.scale(o.sx*k,o.sy*k);c.fillStyle=o.hue;c.beginPath();c.arc(0,0,o.r,0,Math.PI*2);c.fill();c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.arc(-o.r*.35,-o.r*.35,o.r*.28,0,Math.PI*2);c.fill();c.restore()}
+const gx=W/2,gy=H-30;for(const b of beams){c.strokeStyle=J.trail?`rgba(41,216,255,${b.life/.15})`:'#29d8ff';c.lineWidth=J.trail?6*b.life/.15+1:1;if(J.trail||b.life>.12){c.beginPath();c.moveTo(gx,gy);c.lineTo(b.x,b.y);c.stroke()}}
+c.fillStyle='#29d8ff';c.beginPath();c.arc(gx,gy,14,Math.PI,0);c.fill();c.fillRect(gx-20,gy,40,10);
+parts.forEach(p=>{c.globalAlpha=clamp(p.life*2,0,1);c.fillStyle=p.col;c.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s)});c.globalAlpha=1;
+c.textAlign='center';texts.forEach(t=>{c.globalAlpha=clamp(t.life*1.5,0,1);c.font=`900 ${16+Math.min(10,t.t.length)}px Orbitron,sans-serif`;c.fillStyle='#fff';c.fillText(t.t,t.x,t.y)});c.globalAlpha=1;
+if(flash>0){c.fillStyle=`rgba(255,255,255,${flash*2})`;c.fillRect(-20,-20,W+40,H+40)}
+c.restore();if(!hits){c.fillStyle='#a9a4e0';c.font='700 15px Rajdhani,sans-serif';c.textAlign='center';c.fillText('Click or tap the orbs',W/2,H-8)}}
+function frame(now){raf=requestAnimationFrame(frame);let dt=Math.min((now-last)/1000,.1);last=now;if(freeze>0){freeze-=dt;draw();return}update(dt);draw()}
+LAB.juice={enter(){cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(frame)},leave(){cancelAnimationFrame(raf)}};draw()})();
+
+/* ================= SOUND LAB ================= */
+(()=>{const host=$('ssl'),cv=$('scv'),c=cv.getContext('2d');const f2s=f=>Math.round(1000*Math.log(f/40)/Math.log(60)),s2f=v=>Math.round(40*Math.pow(60,v/1000));
+const S={w:'square',f0:440,f1:880,d:.2,s:0,v:.25};let edits=0,custom=0;
+const f0=slider(host,'s_f0','Start pitch',0,1000,1,f2s(S.f0),v=>s2f(v)+' Hz'),f1=slider(host,'s_f1','End pitch',0,1000,1,f2s(S.f1),v=>s2f(v)+' Hz'),
+du=slider(host,'s_d','Length',.03,1.5,.01,S.d,v=>v.toFixed(2)+' s'),st=slider(host,'s_s','Pitch steps (0 = smooth slide)',0,8,1,0),vo=slider(host,'s_v','Volume',.05,.6,.01,S.v,v=>Math.round(v*100)+'%');
+function read(){S.w=$('sw').value;S.f0=s2f(+f0.value);S.f1=s2f(+f1.value);S.d=+du.value;S.s=+st.value;S.v=+vo.value}
+function set(p){$('sw').value=p.w;setSlider(f0,f2s(p.f0));setSlider(f1,f2s(p.f1));setSlider(du,p.d);setSlider(st,p.s);setSlider(vo,p.v);read();draw();code()}
+function draw(){const W=400,H=160;c.fillStyle='#0c0824';c.fillRect(0,0,W,H);c.strokeStyle='rgba(65,56,143,.5)';for(let i=1;i<4;i++){c.beginPath();c.moveTo(0,i*H/4);c.lineTo(W,i*H/4);c.stroke()}
+const y=f=>H-10-(H-20)*Math.log(f/40)/Math.log(60);c.strokeStyle='#29d8ff';c.lineWidth=3;c.beginPath();
+for(let i=0;i<=100;i++){const t=i/100;let f;if(S.s>0){const k=Math.min(S.s,Math.floor(t*(S.s+1)));f=S.f0*Math.pow(S.f1/S.f0,k/S.s)}else f=S.f0*Math.pow(S.f1/S.f0,t);const x=10+t*(W-20);i?c.lineTo(x,y(f)):c.moveTo(x,y(f))}c.stroke();
+c.strokeStyle='rgba(255,61,129,.8)';c.lineWidth=2;c.beginPath();for(let i=0;i<=100;i++){const t=i/100,x=10+t*(W-20),a=Math.pow(1-t,2)*S.v/.6;const yy=H-8-a*30;i?c.lineTo(x,yy):c.moveTo(x,yy)}c.stroke();
+c.fillStyle='#a9a4e0';c.font='700 12px Rajdhani,sans-serif';c.textAlign='left';c.fillText('pitch (cyan) and volume fade (pink) over '+S.d.toFixed(2)+' s  •  wave: '+S.w,10,14)}
+function code(){$('scode').textContent=`// Paste this into your game once:
+const audio = new AudioContext();
+function sfx(p) {
+  const t = audio.currentTime, g = audio.createGain();
+  g.gain.setValueAtTime(p.v, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + p.d);   // fade out
+  g.connect(audio.destination);
+  let src, pitch;
+  if (p.w === 'noise') {                                   // noise = explosions
+    const buf = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
+    buf.getChannelData(0).forEach((_, i, a) => a[i] = Math.random() * 2 - 1);
+    src = audio.createBufferSource(); src.buffer = buf;
+    const f = audio.createBiquadFilter(); src.connect(f).connect(g); pitch = f.frequency;
+  } else {
+    src = audio.createOscillator(); src.type = p.w; src.connect(g); pitch = src.frequency;
+  }
+  pitch.setValueAtTime(p.f0, t);
+  if (p.s > 0) for (let i = 1; i <= p.s; i++)              // stepped pitch (coins!)
+    pitch.setValueAtTime(p.f0 * Math.pow(p.f1 / p.f0, i / p.s), t + p.d * i / (p.s + 1));
+  else pitch.exponentialRampToValueAtTime(p.f1, t + p.d);  // smooth slide
+  src.start(t); src.stop(t + p.d);
+}
+
+// Your sound:
+const mySound = { w: '${S.w}', f0: ${S.f0}, f1: ${S.f1}, d: ${S.d}, s: ${S.s}, v: ${S.v} };
+sfx(mySound);   // call this when the player jumps, scores or gets hit`}
+const NAMES={coin:'Coin',jump:'Jump',laser:'Laser',boom:'Explosion',power:'Power-up',hit:'Hurt',die:'Game over'};
+Object.entries(NAMES).forEach(([k,n])=>{const b=document.createElement('button');b.className='btn o';b.textContent=n;b.onclick=()=>{set(SFX[k]);sfx(S);edits=0};$('spre').appendChild(b)});
+[f0,f1,du,st,vo,$('sw')].forEach(i=>i.addEventListener('input',()=>{read();draw();code();edits++}));
+$('sw').addEventListener('change',()=>{read();draw();code();edits++});
+$('splay').onclick=()=>{read();if(muted){toast('Sound is off. Turn it on at the top of the page.');return}sfx(S);if(edits>0){custom++;edits=0;if(custom>=3)award('composer')}};
+$('smut').onclick=()=>{read();const m=v=>v*Math.pow(2,rnd(-.6,.6));set({w:Math.random()<.2?['square','sine','triangle','sawtooth','noise'][Math.floor(Math.random()*5)]:S.w,f0:clamp(m(S.f0),40,2400),f1:clamp(m(S.f1),40,2400),d:clamp(S.d*rnd(.7,1.4),.03,1.5),s:Math.random()<.3?Math.floor(rnd(0,6)):S.s,v:S.v});edits=1;$('splay').click()};
+$('scode').closest('section').addEventListener('copied',e=>{if(e.target.dataset.copy==='scode'){custom++;if(custom>=3)award('composer')}});
+read();draw();code()})();
+
+/* ================= SPRITE LAB ================= */
+(()=>{const cv=$('xc'),c=cv.getContext('2d'),pv=$('xp'),pc=pv.getContext('2d'),N=16,CS=24;
+const PAL=['#10133a','#eceaff','#7f7aa8','#41388f','#29d8ff','#1f7fb8','#3be8a0','#17905e','#ffc933','#ff8a3d','#ff3d81','#b0175a','#8b5a2b','#f2c09b','#9b6bff',''];
+let frames,fi=0,tool='pen',col='#3be8a0',down=false,mir=false,anim=0,af=0,at=0;
+function def(){const mk=(rx,ry,cy)=>{const f=Array(N*N).fill('');for(let y=0;y<N;y++)for(let x=0;x<N;x++){const d=((x-7.5)/rx)**2+((y-cy)/ry)**2;if(d<=1)f[y*N+x]=d>.62?'#17905e':'#3be8a0'}return f};
+const A=mk(6.5,5.5,10),B=mk(7.5,4.6,11);const eye=(f,y)=>{[[5,y],[9,y]].forEach(([x,yy])=>{f[yy*N+x]='#eceaff';f[yy*N+x+1]='#eceaff';f[(yy+1)*N+x]='#eceaff';f[(yy+1)*N+x+1]='#10133a'})};eye(A,8);eye(B,9);A[6*N+5]='#eceaff';B[8*N+4]='#eceaff';return[A,B]}
+frames=ls.g('sprite',null);if(!Array.isArray(frames)||frames.length!==2||frames[0].length!==N*N)frames=def();
+const save=()=>{ls.s('sprite',frames);check()};
+function check(){const used=new Set(frames.flat().filter(Boolean));const diff=frames[0].some((v,i)=>v!==frames[1][i]);if(used.size>=4&&diff)award('artist')}
+function draw(){c.clearRect(0,0,384,384);for(let y=0;y<N;y++)for(let x=0;x<N;x++){c.fillStyle=(x+y)%2?'#1a1442':'#140f36';c.fillRect(x*CS,y*CS,CS,CS)}
+if($('xon').checked){const o=frames[1-fi];c.globalAlpha=.25;o.forEach((v,i)=>{if(v){c.fillStyle=v;c.fillRect(i%N*CS,Math.floor(i/N)*CS,CS,CS)}});c.globalAlpha=1}
+frames[fi].forEach((v,i)=>{if(v){c.fillStyle=v;c.fillRect(i%N*CS,Math.floor(i/N)*CS,CS,CS)}});
+c.strokeStyle='rgba(169,164,224,.15)';c.lineWidth=1;for(let i=1;i<N;i++){c.beginPath();c.moveTo(i*CS+.5,0);c.lineTo(i*CS+.5,384);c.moveTo(0,i*CS+.5);c.lineTo(384,i*CS+.5);c.stroke()}
+if(mir){c.strokeStyle='rgba(255,61,129,.6)';c.beginPath();c.moveTo(192,0);c.lineTo(192,384);c.stroke()}}
+function prev(f){pc.fillStyle='#0c0824';pc.fillRect(0,0,128,128);frames[f].forEach((v,i)=>{if(v){pc.fillStyle=v;pc.fillRect(i%N*8,Math.floor(i/N)*8,8,8)}})}
+function put(i,v){frames[fi][i]=v;if(mir){const x=i%N,y=Math.floor(i/N);frames[fi][y*N+(N-1-x)]=v}}
+function fill(i,v){const f=frames[fi],t=f[i];if(t===v)return;const st=[i];while(st.length){const k=st.pop();if(f[k]!==t)continue;f[k]=v;const x=k%N,y=Math.floor(k/N);if(x>0)st.push(k-1);if(x<N-1)st.push(k+1);if(y>0)st.push(k-N);if(y<N-1)st.push(k+N)}}
+function at_(e){const p=scalePt(cv,e),x=Math.floor(p.x/CS),y=Math.floor(p.y/CS);return x<0||y<0||x>=N||y>=N?-1:y*N+x}
+function act(e,first){const i=at_(e);if(i<0)return;if(tool==='pick'){if(first){const v=frames[fi][i];if(v){setCol(v);setTool('pen')}}return}if(tool==='fill'){if(first){fill(i,col);draw()}return}put(i,tool==='erase'?'':col);draw()}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();down=true;cv.setPointerCapture(e.pointerId);act(e,true)});
+cv.addEventListener('pointermove',e=>{if(down)act(e,false)});
+const end=()=>{if(down){down=false;save()}};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+const palEl=$('xpal');PAL.forEach(p=>{const b=document.createElement('button');b.style.background=p||'repeating-conic-gradient(#888 0 25%,#ccc 0 50%) 0/10px 10px';b.setAttribute('aria-label',p?'colour '+p:'transparent (eraser)');b.dataset.c=p;b.onclick=()=>{if(!p){setTool('erase');return}setCol(p);if(tool==='erase'||tool==='pick')setTool('pen')};palEl.appendChild(b)});
+function setCol(v){col=v;$('xcol').value=v;palEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===v)))}
+function setTool(t){tool=t;document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)))}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{fi=+b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));draw()});
+$('xcol').oninput=()=>{setCol($('xcol').value);if(tool!=='fill')setTool('pen')};
+$('xmir').onchange=()=>{mir=$('xmir').checked;draw()};$('xon').onchange=draw;
+$('xfps').oninput=()=>$('xfv').textContent=$('xfps').value+' fps';
+$('xcopy').onclick=()=>{frames[1]=frames[0].slice();save();draw();$('xmsg').textContent='Copied A to B. Now change a few pixels in Frame B.'};
+$('xflip').onclick=()=>{const f=frames[fi],n=f.slice();for(let y=0;y<N;y++)for(let x=0;x<N;x++)n[y*N+x]=f[y*N+N-1-x];frames[fi]=n;save();draw()};
+let clrArm=0;$('xclr').onclick=()=>{if(Date.now()-clrArm>3000){clrArm=Date.now();$('xmsg').textContent='Press Clear again to wipe this frame.';return}frames[fi]=Array(N*N).fill('');save();draw();$('xmsg').textContent='Frame cleared.'};
+$('xpng').onclick=()=>{const k=8,o=document.createElement('canvas');o.width=N*2*k;o.height=N*k;const g=o.getContext('2d');frames.forEach((f,fx)=>f.forEach((v,i)=>{if(v){g.fillStyle=v;g.fillRect(fx*N*k+i%N*k,Math.floor(i/N)*k,k,k)}}));o.toBlob(b=>{if(b){download('sprite-sheet.png',b);$('xmsg').textContent='Saved sprite-sheet.png: both frames side by side, ready for your game.'}})};
+$('xjs').onclick=async()=>{const pal=[...new Set(frames.flat().filter(Boolean))],ch='123456789abcdefghijk';const rows=f=>Array.from({length:N},(_,y)=>"  '"+f.slice(y*N,y*N+N).map(v=>v?ch[pal.indexOf(v)]:'.').join('')+"'").join(',\n');
+const s=`// '.' = empty, each other character is a colour from PALETTE\nconst PALETTE = {${pal.map((p,i)=>`'${ch[i]}':'${p}'`).join(', ')}};\nconst FRAME_A = [\n${rows(frames[0])}\n];\nconst FRAME_B = [\n${rows(frames[1])}\n];\n// draw: for each row y and column x, if the char isn't '.', fillRect(x*SCALE, y*SCALE, SCALE, SCALE)`;
+try{await navigator.clipboard.writeText(s);$('xmsg').textContent='Code copied. Paste it into your game.'}catch(e){$('xmsg').textContent='Could not copy automatically. Your browser blocked the clipboard.'}};
+function loop(now){anim=requestAnimationFrame(loop);if(now-at>1000/+$('xfps').value){at=now;af=1-af;prev(af)}}
+LAB.pixel={enter(){cancelAnimationFrame(anim);anim=requestAnimationFrame(loop)},leave(){cancelAnimationFrame(anim)}};
+setCol(col);draw();prev(0)})();
+
+/* ================= ENEMY AI LAB ================= */
+(()=>{const cv=$('ac'),c=cv.getContext('2d'),W=480,H=300;
+const WP=[{x:70,y:60},{x:410,y:60},{x:410,y:240},{x:70,y:240}];
+let pl={x:240,y:150},bot,raf=0,last=0,keys={},powerT=0,caught=0,zapped=0,seen=new Set(),logs=[],ptr=false;
+function newBot(){bot={x:70,y:60,state:'PATROL',wp:1,t:0,last:null,cd:0,ang:0}}newBot();
+function setState(s,why){if(bot.state===s)return;bot.state=s;bot.t=0;seen.add(s);logs.unshift(s+': '+why);logs=logs.slice(0,5);$('alog').innerHTML=logs.map(l=>'<li>'+esc(l)+'</li>').join('');
+document.querySelectorAll('#afsm div').forEach(d=>d.classList.toggle('on',d.dataset.s===s));if(seen.size>=4)award('brain');if(s==='CHASE')sfx({w:'square',f0:500,f1:700,d:.08,s:0,v:.1})}
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function move(tx,ty,sp,dt,away){let dx=tx-bot.x,dy=ty-bot.y;const d=Math.hypot(dx,dy)||1;if(away){dx=-dx;dy=-dy}const s=Math.min(sp*dt,away?sp*dt:d);bot.x=clamp(bot.x+dx/d*s,14,W-14);bot.y=clamp(bot.y+dy/d*s,14,H-14);bot.ang=Math.atan2(dy,dx);return d}
+function update(dt){const sight=+$('asr').value,sp=+$('asp').value,powered=powerT>0;powerT=Math.max(0,powerT-dt);bot.t+=dt;bot.cd=Math.max(0,bot.cd-dt);
+const kx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),ky=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);if(kx||ky){pl.x=clamp(pl.x+kx*170*dt,8,W-8);pl.y=clamp(pl.y+ky*170*dt,8,H-8)}
+const d=dist(bot,pl),sees=d<sight;
+if(powered&&bot.state!=='FLEE')setState('FLEE','you powered up');
+switch(bot.state){
+case 'PATROL':{const w=WP[bot.wp];if(move(w.x,w.y,sp*.7,dt)<4)bot.wp=(bot.wp+1)%WP.length;if(sees)setState('CHASE','saw you ('+Math.round(d)+' px away)');break}
+case 'CHASE':{if(bot.cd<=0)move(pl.x,pl.y,sp*1.25,dt);if(d<20&&bot.cd<=0){caught++;$('acg').textContent=caught;bot.cd=1;sfx(SFX.hit);flashT=.25}if(d>sight*1.3){bot.last={x:pl.x,y:pl.y};setState('SEARCH','lost sight of you')}break}
+case 'SEARCH':{const l=bot.last||pl;if(move(l.x,l.y,sp*.8,dt)<4)bot.ang+=dt*4;if(sees)setState('CHASE','found you again');else if(bot.t>2.5){let bi=0,bd=1e9;WP.forEach((w,i)=>{const dd=dist(w,bot);if(dd<bd){bd=dd;bi=i}});bot.wp=bi;setState('PATROL','gave up after 2.5 s')}break}
+case 'FLEE':{move(pl.x,pl.y,sp*.9,dt,true);if(d<20){zapped++;$('azp').textContent=zapped;sfx(SFX.boom);newBot();seen.add('PATROL');logs.unshift('PATROL: zapped! Bot rebooted at its start');logs=logs.slice(0,5);$('alog').innerHTML=logs.map(l=>'<li>'+esc(l)+'</li>').join('');document.querySelectorAll('#afsm div').forEach(x=>x.classList.toggle('on',x.dataset.s==='PATROL'));powerT=0}else if(!powered)setState('PATROL','power-up ran out');break}}}
+let flashT=0;
+function draw(){const sight=+$('asr').value,powered=powerT>0;c.fillStyle='#0c0824';c.fillRect(0,0,W,H);
+c.strokeStyle='rgba(65,56,143,.6)';c.setLineDash([4,6]);c.beginPath();WP.forEach((w,i)=>i?c.lineTo(w.x,w.y):c.moveTo(w.x,w.y));c.closePath();c.stroke();c.setLineDash([]);
+WP.forEach(w=>{c.fillStyle='#41388f';c.fillRect(w.x-3,w.y-3,6,6)});
+const col={PATROL:'#3be8a0',CHASE:'#ff3d81',SEARCH:'#ffc933',FLEE:'#9b6bff'}[bot.state];
+c.fillStyle=col+'22';c.strokeStyle=col+'88';c.beginPath();c.arc(bot.x,bot.y,sight,0,Math.PI*2);c.fill();c.stroke();
+if(bot.state==='SEARCH'&&bot.last){c.strokeStyle='#ffc933';c.beginPath();c.moveTo(bot.last.x-6,bot.last.y-6);c.lineTo(bot.last.x+6,bot.last.y+6);c.moveTo(bot.last.x+6,bot.last.y-6);c.lineTo(bot.last.x-6,bot.last.y+6);c.stroke()}
+c.save();c.translate(bot.x,bot.y);c.fillStyle=powered?(Math.floor(performance.now()/120)%2?'#9b6bff':'#eceaff'):col;c.fillRect(-12,-12,24,24);c.fillStyle='#0c0824';const ex=Math.cos(bot.ang)*5,ey=Math.sin(bot.ang)*5;c.fillRect(-4+ex,-4+ey,8,8);c.restore();
+c.font='700 12px Orbitron,sans-serif';c.fillStyle=col;c.textAlign='center';c.fillText(bot.state,bot.x,bot.y-20);
+c.fillStyle='#29d8ff';c.shadowColor='#29d8ff';c.shadowBlur=powered?20:8;c.beginPath();c.arc(pl.x,pl.y,powered?10:8,0,Math.PI*2);c.fill();c.shadowBlur=0;
+if(powered){c.fillStyle='#9b6bff';c.fillRect(0,H-6,W*powerT/3,6)}
+if(flashT>0){c.fillStyle=`rgba(255,61,129,${flashT})`;c.fillRect(0,0,W,H)}
+if(!ptr&&!Object.values(keys).some(Boolean)&&caught+zapped===0&&seen.size<2){c.fillStyle='#a9a4e0';c.font='700 14px Rajdhani,sans-serif';c.fillText('Move your mouse or finger over here',W/2,H-12)}}
+function frame(now){raf=requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.05);last=now;flashT=Math.max(0,flashT-dt);update(dt);draw()}
+const mv=e=>{const p=scalePt(cv,e);pl.x=clamp(p.x,8,W-8);pl.y=clamp(p.y,8,H-8);ptr=true};
+cv.addEventListener('pointermove',mv);cv.addEventListener('pointerdown',e=>{mv(e);cv.focus({preventScroll:true})});
+const pow=()=>{powerT=3;sfx(SFX.power)};$('apow').onclick=pow;
+addEventListener('keydown',e=>{if(cur!=='ai'||isField(e.target))return;if(e.key.startsWith('Arrow')){e.preventDefault();keys[e.key]=true}if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();pow()}});
+addEventListener('keyup',e=>{keys[e.key]=false});
+['asr','asp'].forEach(i=>$(i).oninput=()=>$(i+'v').textContent=$(i).value);
+seen.add('PATROL');document.querySelector('#afsm [data-s="PATROL"]').classList.add('on');
+LAB.ai={enter(){cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(frame)},leave(){cancelAnimationFrame(raf);keys={}}};draw()})();
+
+/* ================= PROC GEN LAB ================= */
+(()=>{const cv=$('gc'),c=cv.getContext('2d'),GW=64,GH=40,CS=10;let grid,dist=null,spawn=null,treasure=null,seeds=new Set(),animT=0;
+function hash(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return(h^h>>>16)>>>0}
+function mulberry32(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const idx=(x,y)=>y*GW+x,border=(x,y)=>x===0||y===0||x===GW-1||y===GH-1;
+function noise(rng,fill){const g=new Uint8Array(GW*GH);for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)g[idx(x,y)]=border(x,y)||rng()<fill?1:0;return g}
+function smooth(g){const n=new Uint8Array(GW*GH);for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){if(border(x,y)){n[idx(x,y)]=1;continue}let w=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(i||j)w+=g[idx(x+i,y+j)];n[idx(x,y)]=w>4?1:w<4?0:g[idx(x,y)]}return n}
+function regions(g){const lab=new Int32Array(GW*GH).fill(-1),sizes=[];for(let k=0;k<GW*GH;k++){if(g[k]||lab[k]>=0)continue;const id=sizes.length;let n=0;const st=[k];lab[k]=id;while(st.length){const q=st.pop();n++;const x=q%GW,y=(q/GW)|0;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)return;const r=idx(nx,ny);if(!g[r]&&lab[r]<0){lab[r]=id;st.push(r)}})}sizes.push(n)}return{lab,sizes}}
+function bfs(g,s){const d=new Int32Array(GW*GH).fill(-1);d[s]=0;const q=[s];let h=0,far=s;while(h<q.length){const k=q[h++];if(d[k]>d[far])far=k;const x=k%GW,y=(k/GW)|0;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const r=idx(x+dx,y+dy);if(!g[r]&&d[r]<0){d[r]=d[k]+1;q.push(r)}})}return{d,far}}
+function build(steps){const seed=$('gseed').value||'seed',rng=mulberry32(hash(seed));let g=noise(rng,+$('gfill').value/100);for(let i=0;i<steps;i++)g=smooth(g);
+const R=regions(g);let caves=R.sizes.length;if($('gbig').checked&&caves){const big=R.sizes.indexOf(Math.max(...R.sizes));for(let k=0;k<g.length;k++)if(!g[k]&&R.lab[k]!==big)g[k]=1;caves=1}
+dist=null;spawn=treasure=null;if($('gpl').checked||$('gheat').checked){const floor=[];for(let k=0;k<g.length;k++)if(!g[k])floor.push(k);if(floor.length){spawn=floor[Math.floor(rng()*floor.length)];const b=bfs(g,spawn);dist=b.d;treasure=b.far}}
+grid=g;let fl=0;for(const v of g)fl+=v?0:1;$('gfl').textContent=Math.round(100*fl/g.length);$('gcv').textContent=caves;$('gds').textContent=treasure!==null&&dist?dist[treasure]:'-';
+if(steps===+$('gstep').value){seeds.add(seed+'|'+$('gfill').value);if(seeds.size>=5)award('world')}draw()}
+function draw(){const heat=$('gheat').checked&&dist,max=heat?Math.max(1,...dist):1;
+for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const k=idx(x,y);if(grid[k]){c.fillStyle=(x+y)%2?'#2b2170':'#271e66'}else if(heat&&dist[k]>=0){const t=dist[k]/max;c.fillStyle=`hsl(${190-t*170},90%,${30+t*25}%)`}else c.fillStyle='#0c0824';c.fillRect(x*CS,y*CS,CS,CS)}
+c.fillStyle='rgba(41,216,255,.9)';for(let y=1;y<GH;y++)for(let x=0;x<GW;x++){if(grid[idx(x,y)]&&!grid[idx(x,y-1)])c.fillRect(x*CS,y*CS,CS,2)}
+if($('gpl').checked&&spawn!==null){const dot=(k,col,label)=>{const x=k%GW*CS+5,y=((k/GW)|0)*CS+5;c.fillStyle=col;c.shadowColor=col;c.shadowBlur=12;c.beginPath();c.arc(x,y,6,0,Math.PI*2);c.fill();c.shadowBlur=0;c.font='700 12px Orbitron,sans-serif';c.textAlign=x>560?'right':'left';c.fillText(label,x+(x>560?-10:10),y+4)};dot(spawn,'#3be8a0','START');dot(treasure,'#ffc933','TREASURE')}}
+['gfill','gstep'].forEach(i=>$(i).oninput=()=>{$(i==='gfill'?'gfv':'gsv').textContent=$(i).value;build(+$('gstep').value)});
+['gbig','gpl','gheat'].forEach(i=>$(i).onchange=()=>build(+$('gstep').value));
+$('gseed').oninput=()=>build(+$('gstep').value);
+const WORDS=['lava','moss','crystal','echo','frost','ember','shadow','coral','iron','storm','pixel','neon'];
+$('grnd').onclick=()=>{$('gseed').value=WORDS[Math.floor(Math.random()*WORDS.length)]+'-'+Math.floor(Math.random()*1000);build(+$('gstep').value);sfx(SFX.blip)};
+$('ganim').onclick=()=>{clearTimeout(animT);const max=+$('gstep').value;let s=0;const go=()=>{build(s);sfx({w:'triangle',f0:200+s*80,f1:260+s*80,d:.08,s:0,v:.12});if(s++<max)animT=setTimeout(go,450)};go()};
+build(+$('gstep').value)})();
+
+/* ================= CODE CHALLENGES ================= */
+(()=>{const CH=[
+{id:'clamp',name:'Keep Bit on screen',fn:'clamp',desc:'Players must never walk off the edge. Return <code>value</code>, but never less than <code>min</code> or more than <code>max</code>.',
+code:`function clamp(value, min, max) {
+  // TODO: keep value between min and max
+  return value;
+}`,hint:'If value is smaller than min, return min. If it is bigger than max, return max. Otherwise return value. Or in one line: Math.max(min, Math.min(value, max)).',
+tests:[[[5,0,10],5],[[-3,0,10],0],[[42,0,10],10],[[0,0,10],0],[[10,0,10],10]]},
+{id:'wrap',name:'Snake through walls',fn:'wrap',desc:'In wrap mode the snake leaves one side and appears on the other. Return a position from <code>0</code> to <code>size - 1</code>. <b>This starter has a bug:</b> run the tests to find it.',
+code:`function wrap(value, size) {
+  return value % size;
+}`,hint:'In JavaScript, -1 % 20 is -1, not 19. Add size before the second %: ((value % size) + size) % size.',
+tests:[[[5,20],5],[[20,20],0],[[-1,20],19],[[-21,20],19],[[45,20],5]]},
+{id:'lerp',name:'Smooth camera',fn:'lerp',desc:'Cameras glide by moving part of the way to their target each frame. Return the point that is <code>t</code> of the way from <code>a</code> to <code>b</code> (t = 0 gives a, t = 1 gives b).',
+code:`function lerp(a, b, t) {
+  // TODO
+}`,hint:'Start at a, then add t times the gap: a + (b - a) * t.',
+tests:[[[0,10,.5],5],[[0,10,0],0],[[0,10,1],10],[[100,200,.25],125],[[10,0,.1],9]]},
+{id:'rects',name:'Box collision (AABB)',fn:'rectsOverlap',desc:'Each box is <code>{x, y, w, h}</code>. Return <code>true</code> if they overlap. Touching edges do not count. <b>This starter has a bug:</b> it forgot something.',
+code:`function rectsOverlap(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x;
+}`,hint:'It only checks left and right. Two boxes can line up side to side and still be far apart up and down. Add the same two checks for y and h.',
+tests:[[[{x:0,y:0,w:10,h:10},{x:5,y:5,w:10,h:10}],true],[[{x:0,y:0,w:10,h:10},{x:20,y:0,w:5,h:5}],false],[[{x:0,y:0,w:10,h:10},{x:2,y:50,w:5,h:5}],false],[[{x:0,y:0,w:10,h:10},{x:10,y:0,w:5,h:5}],false],[[{x:0,y:0,w:50,h:50},{x:10,y:10,w:5,h:5}],true]]},
+{id:'circ',name:'Orb hit test',fn:'circlesTouch',desc:'Each circle is <code>{x, y, r}</code>. Return <code>true</code> if they touch or overlap. Pro tip: compare squared distances so you do not need a square root.',
+code:`function circlesTouch(a, b) {
+  const dx = a.x - b.x;
+  const dy = a.y - b.y;
+  // TODO
+}`,hint:'They touch when dx*dx + dy*dy <= (a.r + b.r) * (a.r + b.r).',
+tests:[[[{x:0,y:0,r:5},{x:8,y:0,r:5}],true],[[{x:0,y:0,r:5},{x:11,y:0,r:5}],false],[[{x:0,y:0,r:5},{x:6,y:8,r:5}],true],[[{x:0,y:0,r:1},{x:3,y:4,r:3}],false],[[{x:2,y:2,r:10},{x:2,y:2,r:1}],true]]},
+{id:'toward',name:'Speed up and slow down',fn:'moveToward',desc:'Smooth movement nudges speed toward a target by at most <code>step</code> each frame, and never overshoots. The Physics lab uses this for grip.',
+code:`function moveToward(current, target, step) {
+  // TODO
+}`,hint:'If current is below target, add step but stop at target: Math.min(current + step, target). If above, subtract: Math.max(current - step, target).',
+tests:[[[0,10,3],3],[[9,10,3],10],[[10,0,4],6],[[1,0,4],0],[[5,5,1],5]]},
+{id:'grav',name:'Boss: one physics step',fn:'fall',desc:'Return <code>[y, vy]</code> after one step. First add <code>gravity * dt</code> to <code>vy</code>, then add <code>vy * dt</code> to <code>y</code>. If <code>y</code> goes past <code>ground</code>, set y to ground and vy to 0.',
+code:`function fall(y, vy, gravity, dt, ground) {
+  // TODO
+  return [y, vy];
+}`,hint:'vy = vy + gravity * dt; y = y + vy * dt; if (y > ground) { y = ground; vy = 0; } return [y, vy];',
+tests:[[[0,0,1000,.1,500],[10,100]],[[0,-300,1000,.1,500],[-20,-200]],[[495,200,1000,.1,500],[500,0]],[[100,0,0,.5,500],[100,0]]]}];
+let st=ls.g('chal',{}),ci=0;
+const fmt=v=>v===undefined?'undefined':JSON.stringify(v);
+function eq(a,b){if(typeof a==='number'&&typeof b==='number')return Math.abs(a-b)<1e-6;if(Array.isArray(b))return Array.isArray(a)&&a.length===b.length&&a.every((v,i)=>eq(v,b[i]));return a===b}
+function list(){$('chl').innerHTML='';CH.forEach((ch,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+ch.name;if(st[ch.id]&&st[ch.id].ok)b.className='ok';b.setAttribute('aria-current',String(i===ci));b.onclick=()=>{saveCode();ci=i;open()};$('chl').appendChild(b)})}
+function open(){const ch=CH[ci];$('cht').textContent=ch.name;$('chd').innerHTML=ch.desc;$('chc').value=(st[ch.id]&&st[ch.id].code)||ch.code;$('chres').innerHTML='';$('chint').hidden=true;list()}
+function saveCode(){const ch=CH[ci];st[ch.id]=Object.assign(st[ch.id]||{},{code:$('chc').value});ls.s('chal',st)}
+function runner(code,fn,tests){return new Promise(res=>{const src=`self.onmessage=function(){var out=[];try{\n${code}\n;if(typeof ${fn}!=='function')throw new Error('I could not find a function called ${fn}');var T=${JSON.stringify(tests)};for(var i=0;i<T.length;i++){var got,err=null;try{got=${fn}.apply(null,JSON.parse(JSON.stringify(T[i][0])))}catch(x){err=String(x&&x.message||x)}if(got!==undefined&&typeof got==='object'){try{got=JSON.parse(JSON.stringify(got))}catch(x){got=String(got)}}else if(typeof got==='function')got=String(got);out.push({got:got,err:err})}postMessage({out:out})}catch(x){postMessage({error:String(x&&x.message||x)})}}`;
+let w,done=false;const fin=r=>{if(done)return;done=true;clearTimeout(to);try{w.terminate()}catch(e){}res(r)};
+try{w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})))}catch(e){try{const out=[];const f=new Function(code+'\n;return '+fn)();tests.forEach(t=>{let got,err=null;try{got=f(...JSON.parse(JSON.stringify(t[0])))}catch(x){err=String(x.message||x)}out.push({got,err})});res({out})}catch(x){res({error:String(x.message||x)})}return}
+const to=setTimeout(()=>fin({error:'Your code took too long. Is there a loop that never ends?'}),2000);
+w.onmessage=e=>fin(e.data);w.onerror=e=>{e.preventDefault();fin({error:(e.message||'Syntax error').replace(/^Uncaught /,'')+(e.lineno?' (line '+Math.max(1,e.lineno-1)+')':'')})};w.postMessage(0)})}
+$('chr').onclick=async()=>{const ch=CH[ci];saveCode();$('chres').innerHTML='<li>Running...</li>';const r=await runner($('chc').value,ch.fn,ch.tests);
+if(r.error){$('chres').innerHTML=`<li class="f">Error: ${esc(r.error)}</li><li>Read the message: it tells you what went wrong. Check brackets and spelling.</li>`;sfx(SFX.hit);return}
+let pass=0;$('chres').innerHTML=ch.tests.map((t,i)=>{const o=r.out[i],ok=!o.err&&eq(o.got,t[1]);if(ok)pass++;const args=t[0].map(fmt).join(', ');return `<li class="${ok?'p':'f'}">${ok?'PASS':'FAIL'} ${esc(ch.fn)}(${esc(args)}) should be ${esc(fmt(t[1]))}${ok?'':', got '+esc(o.err?'error: '+o.err:fmt(o.got))}</li>`}).join('')+`<li><b>${pass} / ${ch.tests.length} tests passed.</b></li>`;
+if(pass===ch.tests.length){sfx(SFX.power);if(!st[ch.id].ok){st[ch.id].ok=true;ls.s('chal',st);addXP(20);toast('Challenge cleared: '+ch.name+' (+20 XP)')}award('coder');if(CH.every(c=>st[c.id]&&st[c.id].ok))award('hacker');list();markTabs()}else sfx(SFX.hit)};
+$('chh').onclick=()=>{$('chint').textContent='Hint: '+CH[ci].hint;$('chint').hidden=false};
+$('chx').onclick=()=>{$('chc').value=CH[ci].code;saveCode();$('chres').innerHTML=''};
+$('chc').addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey&&!e.ctrlKey){const t=e.target,s=t.selectionStart;if(e.altKey)return;e.preventDefault();t.setRangeText('  ',s,t.selectionEnd,'end')}if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();$('chr').click()}});
+$('chc').addEventListener('input',()=>{clearTimeout(window.__chs);window.__chs=setTimeout(saveCode,400)});
+open()})();
+
+/* ================= SANDBOX ================= */
+(()=>{const S={ball:`<!DOCTYPE html>
+<html><body style="margin:0;background:#16103a">
+<canvas id="c" width="400" height="300"></canvas>
+<script>
+const c = document.getElementById("c"), ctx = c.getContext("2d");
+let x = 50, y = 50, vx = 180, vy = 120;   // speed in pixels per SECOND
+const size = 20, color = "#29d8ff";
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now;
+  x += vx * dt; y += vy * dt;
+  if (x < 0 || x > 400 - size) vx = -vx;
+  if (y < 0 || y > 300 - size) vy = -vy;
+  ctx.fillStyle = "#16103a"; ctx.fillRect(0, 0, 400, 300);
+  ctx.fillStyle = color; ctx.fillRect(x, y, size, size);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+<\/script></body></html>`,
+dodge:`<!DOCTYPE html>
+<html><body style="margin:0;background:#16103a;color:#fff;font-family:sans-serif">
+<canvas id="c" width="400" height="300"></canvas>
+<p style="margin:4px">Left and right arrows to dodge. Click the game first.</p>
+<script>
+const c = document.getElementById("c"), ctx = c.getContext("2d");
+const keys = {};
+addEventListener("keydown", e => keys[e.key] = true);
+addEventListener("keyup", e => keys[e.key] = false);
+let px = 190, blocks = [], spawn = 0, alive = true, last = performance.now();
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.1); last = now;
+  if (alive) {
+    if (keys.ArrowLeft)  px -= 250 * dt;
+    if (keys.ArrowRight) px += 250 * dt;
+    px = Math.max(0, Math.min(px, 380));
+    spawn -= dt;
+    if (spawn <= 0) { blocks.push({ x: Math.random() * 380, y: -20 }); spawn = 0.6; }
+    for (const b of blocks) {
+      b.y += 160 * dt;
+      if (b.x < px + 20 && b.x + 20 > px && b.y < 280 && b.y + 20 > 260) alive = false;
+    }
+    blocks = blocks.filter(b => b.y < 320);
+  }
+  ctx.fillStyle = "#16103a"; ctx.fillRect(0, 0, 400, 300);
+  ctx.fillStyle = "#29d8ff"; ctx.fillRect(px, 260, 20, 20);
+  ctx.fillStyle = "#ff3d81"; for (const b of blocks) ctx.fillRect(b.x, b.y, 20, 20);
+  if (!alive) { ctx.fillStyle = "#fff"; ctx.font = "28px sans-serif"; ctx.fillText("GAME OVER", 120, 150); }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+<\/script></body></html>`,
+click:`<!DOCTYPE html>
+<html><body style="margin:0;background:#16103a;color:#eceaff;font-family:sans-serif;text-align:center">
+<h1 id="score">0 coins</h1>
+<button id="tap" style="font-size:40px;padding:20px 40px;border-radius:50%;border:0;background:#ffc933">Tap</button>
+<p><button id="buy">Buy auto-miner (cost 10)</button> Miners: <b id="m">0</b></p>
+<script>
+let coins = 0, miners = 0, cost = 10;
+const show = () => {
+  document.getElementById("score").textContent = Math.floor(coins) + " coins";
+  document.getElementById("m").textContent = miners;
+  document.getElementById("buy").textContent = "Buy auto-miner (cost " + cost + ")";
+};
+document.getElementById("tap").onclick = () => { coins++; show(); };
+document.getElementById("buy").onclick = () => {
+  if (coins >= cost) { coins -= cost; miners++; cost = Math.ceil(cost * 1.5); show(); }
+};
+setInterval(() => { coins += miners * 0.1; show(); }, 100);
+<\/script></body></html>`};
+$('hc').value=S.ball;
+function run(){$('hi').srcdoc=$('hc').value;$('hm').textContent='Running. If nothing shows, open the Console (F12) to read the error.';award('sandbox')}
+$('hs').onclick=()=>{$('hc').value=S[$('hst').value];run()};$('hr').onclick=run;
+$('hf').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>1e6){$('hm').textContent='File too big (max 1 MB).';return}const r=new FileReader();r.onload=()=>{$('hc').value=r.result;run();$('hm').textContent='Loaded '+f.name+'. Linked files (style.css, images) will not load here, so paste them inline.'};r.readAsText(f)};
+$('hd').onclick=()=>download('my-game.html',new Blob([$('hc').value],{type:'text/html'}));
+$('hc').addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();e.target.setRangeText('  ',e.target.selectionStart,e.target.selectionEnd,'end')}});
+LAB.sand={enter(){if(!$('hi').srcdoc)$('hi').srcdoc=$('hc').value}}})();
+
+/* ================= CAPSTONE ================= */
+(()=>{const F=[['k_title','Title'],['k_genre','Genre'],['k_verb','Core verb'],['k_loop','Core loop'],['k_win','Win and lose'],['k_ctrl','Controls'],['k_juice','Juice and sound'],['k_art','Art style']];
+const pitch=ls.g('pitch',{});F.forEach(([id])=>{$(id).value=pitch[id]||''});
+function out(){F.forEach(([id])=>pitch[id]=$(id).value);ls.s('pitch',pitch);const v=id=>$(id).value.trim()||'(to do)';
+$('kout').textContent=`# ${v('k_title')}\n\nGenre: ${v('k_genre')}\nCore verb: ${v('k_verb')}\nCore loop: ${v('k_loop')}\nWin and lose: ${v('k_win')}\nControls: ${v('k_ctrl')}\nJuice and sound: ${v('k_juice')}\nArt style: ${v('k_art')}\n\nScope check: can I build a playable version in one week? If not, cut it in half.`;
+if(F.every(([id])=>$(id).value.trim().length>2))award('pitch')}
+F.forEach(([id])=>$(id).addEventListener('input',out));out();
+$('kdl').onclick=()=>download(($('k_title').value.trim()||'my-game').replace(/[^\w-]+/g,'-').toLowerCase()+'-pitch.md',new Blob([$('kout').textContent],{type:'text/markdown'}));
+const M=[['Pitch written and approved by your teacher',10],['Grey-box prototype: player moves with delta time',20],['Core loop works: you can win and lose',25],['Collision and physics feel good (write your numbers)',20],['Own sprites drawn and in the game',20],['3 sound effects in the game',15],['Juice: at least 3 effects, with a way to turn shake off',20],['Game states: title, playing, paused, game over',20],['3 playtests logged below',20],['Top 3 playtest problems fixed',25],['Published on GitHub Pages',30],['Devlog video or review post shared',20]];
+let ms=ls.g('ship',[]);
+function drawM(){const e=$('kms');e.innerHTML='';M.forEach(([t,x],i)=>{const d=document.createElement('label');d.className='q'+(ms[i]?' d':'');const c=document.createElement('input');c.type='checkbox';c.checked=!!ms[i];c.onchange=()=>{ms[i]=c.checked;ls.s('ship',ms);addXP(c.checked?x:-x);if(c.checked)sfx(SFX.coin);if(M.every((_,k)=>ms[k]))award('shipper');drawM();e.querySelectorAll('input')[i].focus()};const s=document.createElement('span');s.textContent=(i+1)+'. '+t;const b=document.createElement('b');b.textContent='+'+x+' XP';d.append(c,s,b);e.appendChild(d)});
+$('kpb').style.width=(100*M.filter((_,i)=>ms[i]).length/M.length)+'%'}drawM();
+let tests=ls.g('tests',[]);
+function drawT(){$('tlist').innerHTML='';tests.forEach((t,i)=>{const d=document.createElement('div');d.className='pt';d.innerHTML=`<header><span>${esc(t.who||'Tester')} · fun ${esc(t.fun)}/5</span><button class="x" aria-label="delete playtest">✕</button></header>${t.like?'<div><b>I like:</b> '+esc(t.like)+'</div>':''}${t.wish?'<div><b>I wish:</b> '+esc(t.wish)+'</div>':''}${t.if?'<div><b>What if:</b> '+esc(t.if)+'</div>':''}`;d.querySelector('button').onclick=()=>{tests.splice(i,1);ls.s('tests',tests);drawT()};$('tlist').appendChild(d)});
+$('tsum').textContent=tests.length?`${tests.length} playtest${tests.length>1?'s':''}. Average fun ${(tests.reduce((a,t)=>a+ +t.fun,0)/tests.length).toFixed(1)} / 5.`:'No playtests yet.'}
+$('tadd').onclick=()=>{const t={who:$('t_who').value.trim(),fun:$('t_fun').value,like:$('t_like').value.trim(),wish:$('t_wish').value.trim(),if:$('t_if').value.trim()};if(!t.like&&!t.wish&&!t.if){toast('Write at least one I like, I wish or What if.');return}tests.unshift(t);ls.s('tests',tests);['t_who','t_like','t_wish','t_if'].forEach(i=>$(i).value='');drawT();sfx(SFX.coin);if(tests.length>=3)award('tester')};drawT()})();
+
+/* ================= VIDEO ================= */
+(()=>{function vid(){const m=$('vu').value.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/),id=m?m[1]:'';
+$('vo').textContent=`TITLE: ${$('vt').value}\nHOOK (0-5s): ${$('vh').value}\nSHOT 1: ${$('v1').value}\nSHOT 2: ${$('v2').value}\nSHOT 3: ${$('v3').value}\nEND: ${$('vc').value}`+(id?`\n\nEMBED CODE:\n<div class="video-wrap">\n  <iframe src="https://www.youtube-nocookie.com/embed/${id}"\n    title="${esc($('vt').value)}" allowfullscreen loading="lazy"></iframe>\n</div>`:'');
+const p=$('vp');if(p.dataset.id===id)return;p.dataset.id=id;p.innerHTML='';if(id){const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+id;f.title='video preview';f.allowFullscreen=true;f.style.cssText='height:auto;aspect-ratio:16/9;margin-top:8px';p.appendChild(f)}}
+['vt','vh','v1','v2','v3','vc','vu'].forEach(i=>$(i).oninput=vid);vid();
+$('vo').closest('section').addEventListener('copied',()=>award('director'))})();
+
+/* ================= STYLE ================= */
+(()=>{const lum=h=>{const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)};
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};let good=false;
+function sty(){const p=$('pv').style;p.setProperty('--pb',$('c1').value);p.setProperty('--pa',$('c2').value);p.setProperty('--pt',$('c3').value);p.setProperty('--r',$('rr').value+'px');$('rv').textContent=$('rr').value;$('pvt').textContent=$('pt').value;$('pvb').textContent=$('px').value;
+const r=ratio($('c1').value,$('c3').value);good=r>=4.5;$('ctr').textContent=`Text contrast: ${r.toFixed(1)} to 1. `+(r>=7?'Excellent.':r>=4.5?'Good, easy to read.':'Too low: hard to read. Make the text lighter or the background darker.');
+$('co').textContent=`:root{--bg:${$('c1').value};--accent:${$('c2').value};--text:${$('c3').value};--radius:${$('rr').value}px}\nbody{background:var(--bg);color:var(--text)}\n.post{border-radius:var(--radius);border:2px solid var(--accent);overflow:hidden}\n.post h2{background:var(--accent);margin:0;padding:10px 14px}\n.post p{padding:0 14px}\n\n<article class="post">\n  <h2>${esc($('pt').value)}</h2>\n  <p>${esc($('px').value)}</p>\n</article>`}
+['c1','c2','c3','rr','pt','px'].forEach(i=>$(i).oninput=sty);sty();
+$('co').closest('section').addEventListener('copied',()=>{if(good)award('stylist');else toast('Copied. Fix the contrast to earn the Stylist badge.')})})();
+
+/* ================= START ================= */
+hud();drawQ();drawBadges();drawMap();markTabs();
+show(location.hash.slice(1)||'hub');
+</script>
+</body>
+</html>

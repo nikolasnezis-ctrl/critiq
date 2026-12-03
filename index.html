@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CyberQuest Gaming Hub</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="home-page">
+  <header class="home-header">
+    <a class="wordmark" href="index.html" aria-label="CyberQuest home"><span>CYBER</span>QUEST</a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="rewards.html">Reviewer Rewards</a>
+      <button class="nav-button" id="leaderboardOpen" type="button">Leaderboard</button>
+      <a href="physics_gauntlet.html">Physics Gauntlet</a>
+    </nav>
+  </header>
+
+  <main class="home-main">
+    <section class="home-hero" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> Gaming intelligence / December 2026</p>
+        <h1 id="heroTitle">THE NEXT MOVE<br><strong>STARTS HERE.</strong></h1>
+        <p class="hero-lead">Reviews, releases, competitions and the games everyone's talking about.</p>
+        <div class="hero-actions">
+          <a class="lime-button" href="#featured">Explore releases</a>
+          <a class="outline-button" href="rewards.html">Become a reviewer</a>
+        </div>
+      </div>
+      <div class="hero-rank">
+        <p>YOUR RANK</p>
+        <strong>NEW PLAYER</strong>
+        <div class="hero-rank-line"><span></span></div>
+        <small>Complete a quality review to begin</small>
+      </div>
+    </section>
+
+    <section class="featured-section" id="featured" aria-label="Featured games">
+      <div class="section-title-row">
+        <div><p class="reward-kicker">FEATURED THIS MONTH</p><h2>Upcoming &amp; Essential</h2></div>
+        <a href="#latest">View latest releases <span>→</span></a>
+      </div>
+      <div class="featured-grid">
+        <article class="featured-card fc-card">
+          <div class="featured-cover fc-cover"><span>FC</span><strong>27</strong></div>
+          <div class="featured-content">
+            <p class="game-tag">SPORTS / FOOTBALL</p>
+            <h3>FC 27</h3>
+            <p>Build a dynasty, master every touch and compete in the next era of football.</p>
+            <div><span class="trend-up">↗ 94% anticipated</span><a href="https://www.ea.com/games/ea-sports-fc" target="_blank" rel="noopener">Official site</a></div>
+          </div>
+        </article>
+        <article class="featured-card fm-card">
+          <div class="featured-cover fm-cover"><span>FM</span><strong>26</strong></div>
+          <div class="featured-content">
+            <p class="game-tag">SIMULATION / MANAGEMENT</p>
+            <h3>Football Manager</h3>
+            <p>Own every decision, from your first squad plan to the final trophy celebration.</p>
+            <div><span class="trend-up">↗ 91% anticipated</span><a href="https://www.footballmanager.com/" target="_blank" rel="noopener">Official site</a></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="gaming-feed">
+      <div class="latest-column" id="latest">
+        <div class="section-title-row compact">
+          <div><p class="reward-kicker">JUST IN</p><h2>Latest releases</h2></div>
+        </div>
+        <div class="release-list">
+          <article><span class="release-score">92</span><div><p>OUT NOW</p><h3>Crimson Division</h3><small>Tactical shooter · PC, PS5, Xbox</small></div></article>
+          <article><span class="release-score">88</span><div><p>OUT NOW</p><h3>Echoes of Aether</h3><small>Action RPG · PS5, PC</small></div></article>
+          <article><span class="release-score">84</span><div><p>THIS WEEK</p><h3>Velocity League</h3><small>Racing · PC, Xbox, Switch</small></div></article>
+        </div>
+      </div>
+
+      <aside class="competition-column">
+        <div class="section-title-row compact">
+          <div><p class="reward-kicker">LIVE CIRCUIT</p><h2>Top competitions</h2></div>
+        </div>
+        <div class="competition-list">
+          <article><div class="competition-logo">RL</div><div><strong>Cyber League Finals</strong><small>Rocket League · 128 teams</small></div><span>LIVE</span></article>
+          <article><div class="competition-logo pink">V</div><div><strong>Valorant Masters</strong><small>Global · 16 teams</small></div><span>2D</span></article>
+          <article><div class="competition-logo lime">CS</div><div><strong>Counter Strike Major</strong><small>EU Qualifiers · 24 teams</small></div><span>5D</span></article>
+        </div>
+      </aside>
+    </section>
+
+    <section class="top-games-section">
+      <div class="section-title-row">
+        <div><p class="reward-kicker">COMMUNITY LIST</p><h2>Top games this week</h2></div>
+        <button class="text-button" type="button" id="topGamesRefresh">Refresh</button>
+      </div>
+      <div class="top-games-grid">
+        <article><span>01</span><div class="game-art purple">N</div><div><h3>Nexus Frontier</h3><p>Co-op shooter</p></div><strong>9.4</strong></article>
+        <article><span>02</span><div class="game-art cyan">V</div><div><h3>Void Runners</h3><p>Battle royale</p></div><strong>9.2</strong></article>
+        <article><span>03</span><div class="game-art lime">A</div><div><h3>Arcane Realm</h3><p>Fantasy RPG</p></div><strong>9.1</strong></article>
+        <article><span>04</span><div class="game-art pink">S</div><div><h3>Shadow Origins</h3><p>Stealth action</p></div><strong>8.9</strong></article>
+      </div>
+    </section>
+
+    <section class="community-zone">
+      <div class="chat-column card space-waves-card">
+        <h2>Play Space Waves</h2>
+        <div class="video-container game-container">
+          <iframe
+            src="https://www.crazygames.com/embed/space-waves"
+            title="Space Waves"
+            allow="fullscreen; autoplay; encrypted-media; picture-in-picture"
+            loading="lazy"
+          ></iframe>
+        </div>
+      </div>
+
+      <div class="chat-column card">
+        <h2>Game chat</h2>
+        <p class="form-help">Chat about any game, strategy, story or release.</p>
+        <div id="chatLog" class="chat-log" role="log" aria-live="polite">
+          <p class="chat-message assistant-message">Hi! Which game is on your mind?</p>
+        </div>
+        <form id="chatForm">
+          <label for="userPrompt">Your message</label>
+          <textarea id="userPrompt" rows="2" placeholder="Ask about a game or share a thought..." required></textarea>
+          <button id="sendBtn" type="submit">Send message</button>
+        </form>
+      </div>
+
+      <aside class="resource-column card">
+        <h2>Cheats, mods &amp; intelligence</h2>
+        <div class="resource-links">
+          <a href="https://www.nexusmods.com" target="_blank" rel="noopener"><span>◆</span><div><strong>Nexus Mods</strong><small>Mods and community files</small></div><b>↗</b></a>
+          <a href="https://www.curseforge.com" target="_blank" rel="noopener"><span>✦</span><div><strong>CurseForge</strong><small>Game addons and mods</small></div><b>↗</b></a>
+          <a href="https://store.steampowered.com/" target="_blank" rel="noopener"><span>◉</span><div><strong>Steam releases</strong><small>Latest store launches</small></div><b>↗</b></a>
+          <a href="https://www.ign.com/news" target="_blank" rel="noopener"><span>▣</span><div><strong>Gaming news</strong><small>News and previews</small></div><b>↗</b></a>
+        </div>
+        <div class="quick-codes">
+          <code>GODMODE_ON</code>
+          <code>SPAWN_SHIP</code>
+          <code>NOCLIP</code>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>

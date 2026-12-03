@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Play the five-level Physics Gauntlet platformer and tune its movement physics.">
+  <title>Physics Gauntlet | CyberQuest</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .gauntlet-main {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .gauntlet-card {
+      border-color: #00ff66;
+    }
+
+    .gauntlet-card > p {
+      color: #c8d0d8;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .campaign-row,
+    .gauntlet-grid,
+    .preset-row,
+    .touch-controls,
+    .game-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .campaign-row {
+      margin-bottom: 12px;
+    }
+
+    .level-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .level-picker button,
+    .preset-row button,
+    .touch-controls button,
+    #pnext,
+    #soundToggle {
+      width: auto;
+      min-width: 48px;
+      margin: 0;
+    }
+
+    .level-picker button[aria-pressed="true"] {
+      background: #00ff66;
+      color: #000;
+    }
+
+    .level-picker button:disabled {
+      cursor: not-allowed;
+      opacity: .45;
+    }
+
+    #pstatus {
+      color: #b7c1ca;
+    }
+
+    .gauntlet-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(260px, .8fr);
+      align-items: start;
+    }
+
+    .physics-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 2px solid #00ff66;
+      border-radius: 8px;
+      background: #0c0824;
+      touch-action: none;
+    }
+
+    .touch-controls {
+      margin: 8px 0;
+    }
+
+    .touch-controls button {
+      flex: 1;
+      min-height: 48px;
+      touch-action: none;
+    }
+
+    .game-stats {
+      margin: 10px 0;
+    }
+
+    .game-stats span {
+      padding: 5px 9px;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      color: #d7ffe5;
+      background: #0d1117;
+    }
+
+    .game-stats b {
+      color: #00ff66;
+    }
+
+    .physics-settings {
+      padding: 14px;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      background: #0d1117;
+    }
+
+    .preset-row {
+      margin-bottom: 10px;
+    }
+
+    .preset-row button {
+      flex: 1;
+    }
+
+    .physics-settings label {
+      color: #e7edf3;
+    }
+
+    .physics-settings input[type="range"] {
+      accent-color: #00ff66;
+      padding: 0;
+    }
+
+    .physics-settings label.check-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .physics-settings input[type="checkbox"] {
+      width: auto;
+      margin: 0;
+      accent-color: #00ff66;
+    }
+
+    .physics-code {
+      overflow-x: auto;
+      padding: 12px;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      color: #d7ffe5;
+      background: #0d1117;
+      white-space: pre-wrap;
+    }
+
+    .gauntlet-help {
+      margin-top: 12px;
+      color: #a7b0ba;
+      font-size: .9rem;
+    }
+
+    @media (max-width: 760px) {
+      .gauntlet-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .gauntlet-card {
+        padding: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎮 CyberQuest Dashboard</h1>
+  </header>
+
+  <nav class="site-nav" aria-label="Main navigation">
+    <a href="index.html">Dashboard</a>
+    <a href="rewards.html">Reviewer Rewards</a>
+    <button class="nav-button" id="leaderboardOpen" type="button">Leaderboard</button>
+    <a href="physics_gauntlet.html" aria-current="page">Physics Gauntlet</a>
+  </nav>
+
+  <main class="gauntlet-main">
+    <section class="card gauntlet-card" aria-labelledby="gauntletTitle">
+      <h2 id="gauntletTitle">Lab 4: Physics Gauntlet</h2>
+      <p>Guide Bit through five increasingly tricky courses. Avoid spikes and gaps, collect coins, and reach the flag. Move with the arrow keys or A/D; jump with Space, W, or Up; press R to restart. On touch screens, use the buttons below the game.</p>
+
+      <div class="campaign-row">
+        <div class="level-picker" id="pLevels" role="group" aria-label="Select a level"></div>
+        <button id="pnext" type="button" hidden>Next level</button>
+        <span id="pstatus" role="status">Level 1 of 5</span>
+        <button id="soundToggle" type="button" aria-pressed="true">Sound on</button>
+      </div>
+
+      <div class="gauntlet-grid">
+        <div>
+          <canvas id="pc" class="physics-canvas" width="480" height="270" tabindex="0" aria-label="Physics Gauntlet platformer. Click to focus, then use arrow keys and Space."></canvas>
+          <div class="touch-controls" aria-label="Touch controls">
+            <button type="button" data-k="L" aria-label="Move left">◀</button>
+            <button type="button" data-k="R" aria-label="Move right">▶</button>
+            <button type="button" data-k="J" aria-label="Jump">JUMP</button>
+          </div>
+          <div class="game-stats">
+            <span>Coins <b id="pco">0 / 0</b></span>
+            <span>Time <b id="pti">0.0</b>s</span>
+            <span>Level best <b id="pbe">-</b></span>
+            <span>Campaign <b id="pprog">0 / 5</b></span>
+          </div>
+        </div>
+
+        <aside class="physics-settings" aria-label="Physics settings">
+          <div class="preset-row" aria-label="Physics presets">
+            <button type="button" data-pre="tight">Tight</button>
+            <button type="button" data-pre="floaty">Moon</button>
+            <button type="button" data-pre="heavy">Heavy</button>
+            <button type="button" data-pre="ice">Ice</button>
+          </div>
+          <label for="p_grav">Gravity <span id="p_grav_v">1800 px/s²</span></label>
+          <input type="range" id="p_grav" min="300" max="4000" step="50" value="1800">
+          <label for="p_jump">Jump power <span id="p_jump_v">560 px/s</span></label>
+          <input type="range" id="p_jump" min="200" max="900" step="10" value="560">
+          <label for="p_speed">Run speed <span id="p_speed_v">170 px/s</span></label>
+          <input type="range" id="p_speed" min="60" max="320" step="5" value="170">
+          <label for="p_accel">Grip / acceleration <span id="p_accel_v">1800</span></label>
+          <input type="range" id="p_accel" min="200" max="4000" step="50" value="1800">
+          <label for="p_air">Air control <span id="p_air_v">65%</span></label>
+          <input type="range" id="p_air" min="0.1" max="1" step="0.05" value="0.65">
+          <label for="p_coyote">Coyote time <span id="p_coyote_v">100 ms</span></label>
+          <input type="range" id="p_coyote" min="0" max="250" step="10" value="100">
+          <label for="p_buffer">Jump buffer <span id="p_buffer_v">120 ms</span></label>
+          <input type="range" id="p_buffer" min="0" max="250" step="10" value="120">
+          <label class="check-row"><input type="checkbox" id="pvar" checked> Variable jump (release early for a small hop)</label>
+          <label class="check-row"><input type="checkbox" id="phb"> Show hitboxes</label>
+        </aside>
+      </div>
+
+      <pre class="physics-code" id="pcode"></pre>
+      <p class="gauntlet-help">Physics lab: velocity, gravity, tile collision, coyote time, and jump buffering. Clear each level to unlock the next one. Your campaign, tunings, and best times are saved in this browser.</p>
+    </section>
+  </main>
+
+  <script>
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+    const lerp = (a, b, amount) => a + (b - a) * amount;
+    const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const storage = {
+      get(key, fallback) {
+        try {
+          const value = localStorage.getItem(key);
+          return value === null ? fallback : JSON.parse(value);
+        } catch (error) {
+          return fallback;
+        }
+      },
+      set(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (error) {
+          return;
+        }
+      }
+    };
+
+    const LEVELS = [
+      {name:'First Steps',gaps:[],platforms:[[9,10,5],[19,8,4],[32,10,4]],spikes:[[13,12],[14,12],[26,12],[27,12],[42,12]],coins:[[5,11],[10,9],[12,9],[20,7],[22,7],[34,9],[43,11]],start:1,flag:53},
+      {name:'Broken Bridge',gaps:[[12,14],[27,30],[42,44]],platforms:[[11,10,5],[25,9,6],[40,10,5]],spikes:[[7,12],[8,12],[19,12],[20,12],[34,12],[35,12],[48,12],[49,12]],coins:[[5,11],[12,9],[14,9],[22,11],[28,8],[30,8],[37,11],[42,9],[44,9],[51,11]],start:1,flag:53},
+      {name:'Spike Run',gaps:[[9,11],[22,25],[37,40],[48,50]],platforms:[[8,10,5],[21,8,6],[36,9,6],[47,10,5]],spikes:[[5,12],[6,12],[15,12],[16,12],[18,12],[29,12],[30,12],[32,12],[43,12],[44,12],[53,12]],coins:[[3,11],[9,9],[11,9],[17,11],[23,7],[25,7],[33,11],[38,8],[40,8],[46,11],[49,9],[51,9]],start:1,flag:54},
+      {name:'High Road',gaps:[[7,10],[18,21],[29,32],[41,44]],platforms:[[6,10,6],[17,8,6],[28,9,7],[40,7,7],[49,10,4]],spikes:[[13,12],[14,12],[15,12],[24,12],[25,12],[35,12],[36,12],[37,12],[47,12],[48,12]],coins:[[4,11],[8,9],[11,11],[19,7],[22,7],[27,11],[30,8],[33,8],[39,11],[42,6],[45,6],[51,9]],start:1,flag:54},
+      {name:'Final Gauntlet',gaps:[[6,9],[15,18],[25,29],[36,40],[47,50]],platforms:[[5,9,6],[14,7,6],[24,8,7],[35,6,8],[46,9,6]],spikes:[[11,12],[12,12],[13,12],[21,12],[22,12],[23,12],[32,12],[33,12],[34,12],[43,12],[44,12],[45,12],[53,12]],coins:[[3,11],[6,8],[9,8],[14,6],[17,6],[21,11],[25,7],[28,7],[32,11],[36,5],[39,5],[43,11],[47,8],[50,8],[54,11]],start:1,flag:55}
+    ];
+    const TILE = 18, WIDTH = 480, HEIGHT = 270;
+    const DEFAULTS = {grav:1800,jump:560,speed:170,accel:1800,air:.65,coyote:100,buffer:120};
+    const PRESETS = {
+      tight:{grav:2600,jump:680,speed:190,accel:3200,air:.9,coyote:90,buffer:120},
+      floaty:{grav:700,jump:340,speed:150,accel:900,air:.5,coyote:150,buffer:150},
+      heavy:{grav:3400,jump:760,speed:150,accel:1200,air:.4,coyote:60,buffer:80},
+      ice:{grav:1800,jump:560,speed:200,accel:350,air:.4,coyote:100,buffer:120}
+    };
+    const physics = Object.assign({}, DEFAULTS, storage.get('ptune', {}));
+    const bestTimes = storage.get('pbestLevels', {});
+    const cleared = storage.get('pcleared', {});
+    let maxUnlocked = clamp(Number(storage.get('punlocked', 1)) || 1, 1, LEVELS.length);
+    let currentLevel = 1, map = [], rows = 0, cols = 0, worldWidth = 0;
+    let solid = [], coins = [], spikes = [], flag = {x:0,y:0}, start = {x:0,y:0};
+    let player, keys = {L:0,R:0,J:0}, jumpCut = false;
+    let timer = 0, timing = false, won = false, deadTimer = 0;
+    let camera = 0, shake = 0, squash = 1, particles = [], coinCount = 0;
+    let accumulator = 0, lastFrame = 0, soundOn = true, audioContext = null;
+    const canvas = $('pc'), ctx = canvas.getContext('2d');
+
+    function makeMap(level) {
+      const tiles = Array.from({length:15}, () => Array(56).fill('.'));
+      for (let x = 0; x < 56; x++) tiles[13][x] = '#';
+      level.gaps.forEach(([first,last]) => {
+        for (let x = first; x <= last; x++) tiles[13][x] = '.';
+      });
+      level.platforms.forEach(([x,y,length]) => {
+        for (let i = 0; i < length; i++) tiles[y][x+i] = '#';
+      });
+      level.spikes.forEach(([x,y]) => { tiles[y][x] = '^'; });
+      level.coins.forEach(([x,y]) => { tiles[y][x] = 'o'; });
+      tiles[12][level.start] = 'P';
+      tiles[12][level.flag] = 'F';
+      return tiles.map(row => row.join(''));
+    }
+
+    function parseMap() {
+      solid = [];
+      coins = [];
+      spikes = [];
+      flag = {x:0,y:0};
+      start = {x:0,y:0};
+      map.forEach((row,y) => [...row].forEach((tile,x) => {
+        solid[y*cols+x] = tile === '#';
+        if (tile === 'o') coins.push({x:x*TILE+9,y:y*TILE+9,got:false});
+        if (tile === '^') spikes.push({x:x*TILE,y:y*TILE});
+        if (tile === 'F') flag = {x:x*TILE,y:y*TILE};
+        if (tile === 'P') start = {x:x*TILE+3,y:y*TILE+2};
+      }));
+    }
+
+    function setMap(levelNumber) {
+      currentLevel = levelNumber;
+      map = makeMap(LEVELS[levelNumber-1]);
+      rows = map.length;
+      cols = map[0].length;
+      worldWidth = cols*TILE;
+      parseMap();
+    }
+
+    function isSolid(tileX,tileY) {
+      if (tileX < 0 || tileX >= cols) return true;
+      if (tileY < 0 || tileY >= rows) return false;
+      return solid[tileY*cols+tileX];
+    }
+
+    function playSound(kind) {
+      if (!soundOn) return;
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) return;
+      if (!audioContext) audioContext = new Audio();
+      if (audioContext.state === 'suspended') audioContext.resume();
+      const tones = {
+        jump:[230,650,.14,'square'],
+        coin:[980,1650,.16,'triangle'],
+        hit:[240,55,.22,'sawtooth'],
+        win:[420,1250,.4,'triangle']
+      };
+      const [from,to,duration,wave] = tones[kind];
+      const now = audioContext.currentTime;
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      oscillator.type = wave;
+      oscillator.frequency.setValueAtTime(from,now);
+      oscillator.frequency.exponentialRampToValueAtTime(to,now+duration);
+      gain.gain.setValueAtTime(.0001,now);
+      gain.gain.exponentialRampToValueAtTime(.12,now+.01);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+      oscillator.connect(gain).connect(audioContext.destination);
+      oscillator.start(now);
+      oscillator.stop(now+duration+.01);
+    }
+
+    function updateLevelUI() {
+      const host = $('pLevels');
+      host.textContent = '';
+      LEVELS.forEach((level,index) => {
+        const number = index+1;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = number;
+        button.title = level.name;
+        button.setAttribute('aria-label','Level '+number+': '+level.name);
+        button.setAttribute('aria-pressed',String(number === currentLevel));
+        button.disabled = number > maxUnlocked;
+        if (!button.disabled) button.addEventListener('click',() => loadLevel(number));
+        host.appendChild(button);
+      });
+      const completed = Object.keys(cleared).filter(number => cleared[number]).length;
+      $('pprog').textContent = completed+' / '+LEVELS.length;
+      $('pstatus').textContent = 'Level '+currentLevel+' of '+LEVELS.length+' · '+LEVELS[currentLevel-1].name+' · '+completed+' cleared';
+      const best = Number(bestTimes[currentLevel]) || (currentLevel === 1 ? Number(storage.get('pbest',0)) : 0);
+      $('pbe').textContent = best ? best.toFixed(1)+'s' : '-';
+      $('pnext').hidden = !won || currentLevel >= LEVELS.length;
+      $('pnext').disabled = !won || currentLevel >= LEVELS.length;
+    }
+
+    function reset() {
+      player = {x:start.x,y:start.y,w:12,h:16,vx:0,vy:0,ground:false,coyote:0,buffer:0,face:1};
+      coins.forEach(coin => { coin.got = false; });
+      coinCount = 0;
+      $('pco').textContent = '0 / '+coins.length;
+      timer = 0;
+      timing = false;
+      won = false;
+      deadTimer = 0;
+      particles = [];
+      $('pti').textContent = '0.0';
+      $('pnext').hidden = true;
+    }
+
+    function loadLevel(number) {
+      if (number < 1 || number > maxUnlocked) return;
+      setMap(number);
+      keys = {L:0,R:0,J:0};
+      accumulator = 0;
+      camera = 0;
+      reset();
+      updateLevelUI();
+      draw(0);
+      canvas.focus({preventScroll:true});
+    }
+
+    function addBurst(x,y,color,count,speed) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random()*Math.PI*2;
+        const velocity = speed*(.3+Math.random()*.7);
+        particles.push({x,y,vx:Math.cos(angle)*velocity,vy:Math.sin(angle)*velocity-60,life:.3+Math.random()*.4,color});
+      }
+    }
+
+    function approach(value,target,amount) {
+      return value < target ? Math.min(value+amount,target) : Math.max(value-amount,target);
+    }
+
+    function die() {
+      if (deadTimer) return;
+      deadTimer = .6;
+      addBurst(player.x+6,player.y+8,'#ff3d81',24,220);
+      playSound('hit');
+      shake = .6;
+    }
+
+    function step(dt) {
+      if (deadTimer) {
+        deadTimer -= dt;
+        if (deadTimer <= 0) {
+          const previousTime = timer, wasTiming = timing;
+          reset();
+          timer = previousTime;
+          timing = wasTiming;
+        }
+        return;
+      }
+      if (won) return;
+      const input = (keys.R ? 1 : 0)-(keys.L ? 1 : 0);
+      if (input) player.face = input;
+      if ((input || keys.J) && !timing) timing = true;
+      if (timing) timer += dt;
+      player.vx = approach(player.vx,input*physics.speed,physics.accel*(player.ground?1:physics.air)*dt);
+      player.coyote = player.ground ? physics.coyote : player.coyote-dt*1000;
+      player.buffer -= dt*1000;
+      if (player.buffer > 0 && player.coyote > 0) {
+        player.vy = -physics.jump;
+        player.buffer = 0;
+        player.coyote = 0;
+        player.ground = false;
+        playSound('jump');
+        squash = .7;
+        addBurst(player.x+6,player.y+16,'#a9a4e0',6,60);
+      }
+      if (jumpCut) {
+        jumpCut = false;
+        if (player.vy < 0 && $('pvar').checked) player.vy *= .45;
+      }
+      player.vy = Math.min(player.vy+physics.grav*dt,900);
+      player.x += player.vx*dt;
+      collide(true);
+      const wasAir = !player.ground;
+      player.ground = false;
+      player.y += player.vy*dt;
+      collide(false);
+      if (player.ground && wasAir && player.vy === 0) squash = 1.25;
+      coins.forEach(coin => {
+        if (!coin.got && Math.abs(player.x+6-coin.x)<11 && Math.abs(player.y+8-coin.y)<13) {
+          coin.got = true;
+          coinCount++;
+          $('pco').textContent = coinCount+' / '+coins.length;
+          playSound('coin');
+          addBurst(coin.x,coin.y,'#ffc933',10,120);
+        }
+      });
+      spikes.forEach(spike => {
+        if (player.x<spike.x+15 && player.x+player.w>spike.x+3 && player.y+player.h>spike.y+9 && player.y<spike.y+TILE) die();
+      });
+      if (player.y > rows*TILE+30) die();
+      if (player.x+player.w>flag.x+4 && player.x<flag.x+14 && player.y+player.h>flag.y-20 && player.y<flag.y+TILE) completeLevel();
+    }
+
+    function completeLevel() {
+      if (won) return;
+      won = true;
+      timing = false;
+      playSound('win');
+      for (let i = 0; i < 4; i++) addBurst(flag.x+9,flag.y-10,['#00ff66','#ff3d81','#ffc933','#29d8ff'][i],12,240);
+      const previousBest = Number(bestTimes[currentLevel]) || (currentLevel === 1 ? Number(storage.get('pbest',0)) : 0);
+      if (!previousBest || timer < previousBest) {
+        bestTimes[currentLevel] = timer;
+        storage.set('pbestLevels',bestTimes);
+        if (currentLevel === 1) storage.set('pbest',timer);
+      }
+      if (!cleared[currentLevel]) {
+        cleared[currentLevel] = true;
+        storage.set('pcleared',cleared);
+      }
+      if (currentLevel < LEVELS.length && maxUnlocked < currentLevel+1) {
+        maxUnlocked = currentLevel+1;
+        storage.set('punlocked',maxUnlocked);
+      }
+      updateLevelUI();
+    }
+
+    function collide(horizontal) {
+      const x0 = Math.floor(player.x/TILE), x1 = Math.floor((player.x+player.w-.01)/TILE);
+      const y0 = Math.floor(player.y/TILE), y1 = Math.floor((player.y+player.h-.01)/TILE);
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
+          if (!isSolid(x,y)) continue;
+          if (horizontal) {
+            if (player.vx > 0) player.x = x*TILE-player.w;
+            else if (player.vx < 0) player.x = (x+1)*TILE;
+            player.vx = 0;
+            return;
+          }
+          if (player.vy > 0) {
+            player.y = y*TILE-player.h;
+            player.ground = true;
+          } else if (player.vy < 0) {
+            player.y = (y+1)*TILE;
+          }
+          player.vy = 0;
+          return;
+        }
+      }
+    }
+
+    function frame(now) {
+      requestAnimationFrame(frame);
+      const dt = Math.min((now-lastFrame)/1000,.1);
+      lastFrame = now;
+      accumulator += dt;
+      while (accumulator >= 1/120) {
+        step(1/120);
+        accumulator -= 1/120;
+      }
+      particles.forEach(particle => {
+        particle.x += particle.vx*dt;
+        particle.y += particle.vy*dt;
+        particle.vy += 600*dt;
+        particle.life -= dt;
+      });
+      particles = particles.filter(particle => particle.life > 0);
+      squash = lerp(squash,1,Math.min(1,dt*12));
+      shake = Math.max(0,shake-dt*2);
+      camera = lerp(camera,clamp(player.x-WIDTH/2,0,worldWidth-WIDTH),Math.min(1,dt*8));
+      $('pti').textContent = timer.toFixed(1);
+      draw(now/1000);
+    }
+
+    function draw(time) {
+      ctx.save();
+      const shakeAmount = RM ? 0 : shake*shake*8;
+      ctx.translate((Math.random()*2-1)*shakeAmount,(Math.random()*2-1)*shakeAmount);
+      const background = ctx.createLinearGradient(0,0,0,HEIGHT);
+      background.addColorStop(0,'#0c0824');
+      background.addColorStop(1,'#2a1a5e');
+      ctx.fillStyle = background;
+      ctx.fillRect(-10,-10,WIDTH+20,HEIGHT+20);
+      ctx.fillStyle = 'rgba(255,255,255,.55)';
+      for (let i = 0; i < 40; i++) {
+        const x = ((i*97)%WIDTH-camera*.2+WIDTH*2)%WIDTH;
+        ctx.fillRect(x,(i*53)%150,1.5,1.5);
+      }
+      ctx.fillStyle = '#1d1450';
+      for (let i = 0; i < 8; i++) {
+        const x = ((i*140-camera*.5)%(WIDTH+200)+WIDTH+200)%(WIDTH+200)-100;
+        ctx.beginPath();
+        ctx.arc(x,HEIGHT,90+(i%3)*30,Math.PI,0);
+        ctx.fill();
+      }
+      ctx.translate(-Math.round(camera),0);
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          if (!solid[y*cols+x]) continue;
+          ctx.fillStyle = '#41388f';
+          ctx.fillRect(x*TILE,y*TILE,TILE,TILE);
+          if (!isSolid(x,y-1)) {
+            ctx.fillStyle = '#00ff66';
+            ctx.fillRect(x*TILE,y*TILE,TILE,3);
+          }
+          ctx.fillStyle = 'rgba(0,0,0,.18)';
+          ctx.fillRect(x*TILE+TILE-2,y*TILE,2,TILE);
+        }
+      }
+      spikes.forEach(spike => {
+        ctx.fillStyle = '#ff3d81';
+        for (let i = 0; i < 2; i++) {
+          ctx.beginPath();
+          ctx.moveTo(spike.x+i*9,spike.y+TILE);
+          ctx.lineTo(spike.x+i*9+4.5,spike.y+8);
+          ctx.lineTo(spike.x+i*9+9,spike.y+TILE);
+          ctx.fill();
+        }
+      });
+      coins.forEach(coin => {
+        if (coin.got) return;
+        const bob = Math.sin(time*4+coin.x)*2;
+        const width = Math.abs(Math.cos(time*3+coin.x));
+        ctx.fillStyle = '#ffc933';
+        ctx.beginPath();
+        ctx.ellipse(coin.x,coin.y+bob,5*width+1,6,0,0,Math.PI*2);
+        ctx.fill();
+      });
+      ctx.fillStyle = '#eceaff';
+      ctx.fillRect(flag.x+8,flag.y-24,2,42);
+      ctx.fillStyle = won ? '#ffc933' : '#00ff66';
+      ctx.beginPath();
+      ctx.moveTo(flag.x+10,flag.y-24);
+      for (let i = 0; i <= 12; i++) ctx.lineTo(flag.x+10+i,flag.y-24+Math.sin(time*6+i/2)*1.5);
+      ctx.lineTo(flag.x+22,flag.y-14);
+      ctx.lineTo(flag.x+10,flag.y-14);
+      ctx.fill();
+      if (!deadTimer) {
+        ctx.save();
+        ctx.translate(player.x+player.w/2,player.y+player.h);
+        ctx.scale(1/squash,squash);
+        ctx.fillStyle = '#29d8ff';
+        ctx.fillRect(-7,-17,14,17);
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(-4+player.face*2,-13,4,5);
+        ctx.fillRect(2+player.face*2,-13,4,5);
+        ctx.fillStyle = '#10133a';
+        ctx.fillRect(-3+player.face*3,-12,2,3);
+        ctx.fillRect(3+player.face*3,-12,2,3);
+        ctx.restore();
+      }
+      particles.forEach(particle => {
+        ctx.globalAlpha = clamp(particle.life*2,0,1);
+        ctx.fillStyle = particle.color;
+        ctx.fillRect(particle.x-2,particle.y-2,4,4);
+      });
+      ctx.globalAlpha = 1;
+      if ($('phb').checked) {
+        ctx.strokeStyle = '#00ff66';
+        ctx.strokeRect(player.x+.5,player.y+.5,player.w,player.h);
+        ctx.strokeStyle = '#ff3d81';
+        spikes.forEach(spike => ctx.strokeRect(spike.x+3.5,spike.y+9.5,12,9));
+        ctx.strokeStyle = '#ffc933';
+        coins.forEach(coin => { if (!coin.got) ctx.strokeRect(coin.x-5.5,coin.y-6.5,11,13); });
+      }
+      ctx.restore();
+      if (won) {
+        ctx.fillStyle = 'rgba(12,8,36,.78)';
+        ctx.fillRect(0,95,WIDTH,80);
+        ctx.fillStyle = '#fff';
+        ctx.textAlign = 'center';
+        ctx.font = '900 23px sans-serif';
+        ctx.fillText('LEVEL CLEAR  '+timer.toFixed(1)+'s',WIDTH/2,132);
+        ctx.font = '700 15px sans-serif';
+        ctx.fillText(currentLevel<LEVELS.length?'Next level or press R to replay':'Campaign complete! Press R to replay.',WIDTH/2,158);
+      } else if (!timing && !deadTimer && document.activeElement !== canvas) {
+        ctx.fillStyle = 'rgba(12,8,36,.65)';
+        ctx.fillRect(0,0,WIDTH,34);
+        ctx.fillStyle = '#fff';
+        ctx.textAlign = 'center';
+        ctx.font = '700 15px sans-serif';
+        ctx.fillText('Click here, then use the arrow keys and Space',WIDTH/2,22);
+      }
+    }
+
+    function formatPhysicsValue(key,value) {
+      if (key === 'grav') return value+' px/s²';
+      if (key === 'jump' || key === 'speed') return value+' px/s';
+      if (key === 'air') return Math.round(value*100)+'%';
+      if (key === 'coyote' || key === 'buffer') return value+' ms';
+      return String(value);
+    }
+
+    function updatePhysicsCode() {
+      const height = Math.round(physics.jump*physics.jump/(2*physics.grav));
+      $('pcode').textContent = `Jump height ≈ ${height}px (${(height/TILE).toFixed(1)} tiles)\n`+
+        `const GRAVITY = ${physics.grav}, JUMP = ${physics.jump}, SPEED = ${physics.speed};\n`+
+        `vx = moveToward(vx, input * SPEED, ${physics.accel} * dt);\n`+
+        `if (jumpBuffer > 0 && coyoteTime > 0) vy = -JUMP;\n`+
+        `vy += GRAVITY * dt; x += vx * dt; y += vy * dt;`;
+    }
+
+    const tuning = [['grav',300,4000,50],['jump',200,900,10],['speed',60,320,5],['accel',200,4000,50],['air',.1,1,.05],['coyote',0,250,10],['buffer',0,250,10]];
+    tuning.forEach(([key,min,max,step]) => {
+      const input = $('p_'+key);
+      const label = $('p_'+key+'_v');
+      input.value = physics[key];
+      label.textContent = formatPhysicsValue(key,physics[key]);
+      input.addEventListener('input',() => {
+        physics[key] = Number(input.value);
+        label.textContent = formatPhysicsValue(key,physics[key]);
+        storage.set('ptune',physics);
+        updatePhysicsCode();
+      });
+    });
+
+    document.querySelectorAll('[data-pre]').forEach(button => {
+      button.addEventListener('click',() => {
+        Object.entries(PRESETS[button.dataset.pre]).forEach(([key,value]) => {
+          $('p_'+key).value = value;
+          $('p_'+key).dispatchEvent(new Event('input'));
+        });
+        canvas.focus({preventScroll:true});
+      });
+    });
+
+    function keyFor(eventKey) {
+      return {ArrowLeft:'L',a:'L',A:'L',ArrowRight:'R',d:'R',D:'R',ArrowUp:'J',w:'J',W:'J',' ':'J'}[eventKey];
+    }
+
+    function press(key,isDown) {
+      if (key === 'J') {
+        if (isDown && !keys.J) {
+          if (won) {
+            if (currentLevel < maxUnlocked) loadLevel(currentLevel+1);
+            else reset();
+            return;
+          }
+          player.buffer = physics.buffer || 1;
+        }
+        if (!isDown && keys.J) jumpCut = true;
+      }
+      keys[key] = isDown ? 1 : 0;
+    }
+
+    window.addEventListener('keydown',event => {
+      if (document.activeElement !== canvas || /INPUT|TEXTAREA|SELECT|BUTTON/.test(event.target.tagName)) return;
+      if (event.key === 'r' || event.key === 'R') {
+        reset();
+        return;
+      }
+      const key = keyFor(event.key);
+      if (!key) return;
+      event.preventDefault();
+      if (!event.repeat) press(key,true);
+    });
+    window.addEventListener('keyup',event => {
+      const key = keyFor(event.key);
+      if (key) press(key,false);
+    });
+    canvas.addEventListener('pointerdown',() => canvas.focus({preventScroll:true}));
+    document.querySelectorAll('.touch-controls button').forEach(button => {
+      const key = button.dataset.k;
+      const down = event => {
+        event.preventDefault();
+        button.setPointerCapture(event.pointerId);
+        button.classList.add('on');
+        press(key,true);
+      };
+      const up = () => {
+        button.classList.remove('on');
+        press(key,false);
+      };
+      button.addEventListener('pointerdown',down);
+      button.addEventListener('pointerup',up);
+      button.addEventListener('pointercancel',up);
+      button.addEventListener('lostpointercapture',up);
+    });
+    $('pnext').addEventListener('click',() => {
+      if (currentLevel < maxUnlocked) loadLevel(currentLevel+1);
+    });
+    $('soundToggle').addEventListener('click',event => {
+      soundOn = !soundOn;
+      event.currentTarget.textContent = soundOn ? 'Sound on' : 'Sound off';
+      event.currentTarget.setAttribute('aria-pressed',String(soundOn));
+      if (soundOn) playSound('coin');
+    });
+
+    loadLevel(1);
+    lastFrame = performance.now();
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

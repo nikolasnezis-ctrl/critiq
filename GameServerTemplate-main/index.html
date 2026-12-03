@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Your game server's home on the web.">
+    <meta name="theme-color" content="#080d18">
+    <title>Your Server | Game Server</title>
+    <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./site.css">
+    <script src="./config.js" defer></script>
+    <script src="./script.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="navigation container" aria-label="Main navigation">
+        <a class="brand" href="#home" aria-label="Home">
+          <span class="brand-mark" aria-hidden="true">GS</span>
+          <span id="brand-name">Your Server</span>
+        </a>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
+          <span class="visually-hidden">Toggle navigation</span>
+          <span aria-hidden="true">☰</span>
+        </button>
+        <div class="navigation-links" id="site-menu">
+          <a href="#status">Server status</a>
+          <a href="#about">About</a>
+          <a href="#community">Community</a>
+          <a class="button button-small" href="#connect">Connect</a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="home">
+      <section class="hero">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="container hero-layout">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="status-indicator" id="hero-indicator"></span><span id="hero-status">Server details at a glance</span></p>
+            <h1 id="hero-title">Your next match<br><span>starts here.</span></h1>
+            <p class="hero-description" id="hero-description">A home for your players, your community, and your next great game.</p>
+            <div class="hero-actions">
+              <a class="button" href="#connect">Join the server <span aria-hidden="true">↗</span></a>
+              <a class="button button-quiet" href="#status">View server status</a>
+            </div>
+            <div class="hero-game"><span class="game-icon" aria-hidden="true">✦</span><span id="hero-game-name">Your Game</span><span class="separator" aria-hidden="true">/</span><span id="hero-location">Set your server location</span></div>
+          </div>
+
+          <article class="server-preview" aria-label="Server player count">
+            <div class="preview-topline">
+              <span class="preview-label">SERVER STATUS</span>
+              <span class="live-badge"><span class="status-indicator" id="preview-indicator"></span><span id="preview-status">Not configured</span></span>
+            </div>
+            <div class="preview-game" aria-hidden="true">GG</div>
+            <p class="preview-server-name" id="preview-server-name">Your Server</p>
+            <p class="preview-game-name" id="preview-game-name">Your Game</p>
+            <div class="player-count">
+              <strong id="player-count">—</strong>
+              <span>players online</span>
+            </div>
+            <div class="player-meter" role="progressbar" aria-label="Players online" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="player-meter">
+              <span id="player-meter-fill"></span>
+            </div>
+            <div class="preview-footer">
+              <span><span id="player-total">—</span> slots</span>
+              <span id="last-updated">Live stats are optional</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="container content-section" id="status">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">THE DETAILS</p>
+            <h2>Everything in one place.</h2>
+          </div>
+          <button class="text-button" id="refresh-button" type="button" hidden>Refresh status <span aria-hidden="true">↻</span></button>
+        </div>
+
+        <div class="details-layout">
+          <article class="panel details-panel">
+            <div class="panel-heading">
+              <div><p class="eyebrow">SERVER INFO</p><h3>Server details</h3></div>
+              <span class="panel-icon" aria-hidden="true">⌁</span>
+            </div>
+            <dl class="details-list">
+              <div><dt>Game</dt><dd id="detail-game">Your Game</dd></div>
+              <div><dt>Version</dt><dd id="detail-version">Not specified</dd></div>
+              <div><dt>Location</dt><dd id="detail-location">Not specified</dd></div>
+              <div><dt>Player record</dt><dd id="detail-record">Not specified</dd></div>
+              <div><dt>Community votes</dt><dd id="detail-votes">Not specified</dd></div>
+            </dl>
+            <a class="external-link" id="stats-link" href="#" hidden target="_blank" rel="noopener noreferrer">View full server stats <span aria-hidden="true">↗</span></a>
+          </article>
+
+          <article class="panel connect-panel" id="connect">
+            <div class="panel-heading">
+              <div><p class="eyebrow">READY WHEN YOU ARE</p><h3>Join the game.</h3></div>
+              <span class="panel-icon" aria-hidden="true">↗</span>
+            </div>
+            <p class="muted">Copy the server address and connect from your game.</p>
+            <div class="address-box">
+              <code id="server-address">Set your server address in config.js</code>
+              <button class="copy-button" id="copy-button" type="button" disabled>Copy</button>
+            </div>
+            <p class="copy-feedback" id="copy-feedback" aria-live="polite"></p>
+            <a class="external-link" id="connect-link" href="#" hidden>Open game connection <span aria-hidden="true">↗</span></a>
+          </article>
+        </div>
+      </section>
+
+      <section class="container content-section about-section" id="about">
+        <div class="about-copy">
+          <p class="eyebrow">WELCOME TO THE COMMUNITY</p>
+          <h2 id="about-title">More than a server.<br><span>Your place to play.</span></h2>
+          <p class="muted" id="about-description">Set your server details in config.js to make this page your own. This site is made from static files and can be hosted directly from a Git repository.</p>
+        </div>
+        <div class="community-card" id="community">
+          <span class="community-symbol" aria-hidden="true">✳</span>
+          <p class="eyebrow">PLAY TOGETHER</p>
+          <h3>Good games are better with friends.</h3>
+          <p class="muted">Find your people, share the server, and meet us in game.</p>
+          <a class="button button-secondary" id="community-link" href="#connect" hidden>Visit our community <span aria-hidden="true">↗</span></a>
+          <p class="setup-note" id="community-note">Add a community link in config.js to show it here.</p>
+        </div>
+      </section>
+
+      <section class="container content-section vote-section" id="vote-section" hidden>
+        <div class="vote-copy"><p class="eyebrow">SUPPORT THE SERVER</p><h2>Enjoy playing here?</h2><p class="muted">Vote for the server on its listing page.</p></div>
+        <form class="vote-form" id="vote-form" method="post" target="_blank">
+          <label class="visually-hidden" for="nickname">Your in-game nickname</label>
+          <input class="form-control" id="nickname" name="nickname" type="text" placeholder="Your in-game nickname" required>
+          <button class="button" type="submit" name="votifer" value="Vote">Vote for us <span aria-hidden="true">↗</span></button>
+        </form>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-content">
+        <a class="brand footer-brand" href="#home"><span class="brand-mark" aria-hidden="true">GS</span><span id="footer-name">Your Server</span></a>
+        <p>Built for players. Hosted as a static website.</p>
+        <a class="footer-top" href="#home">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>
